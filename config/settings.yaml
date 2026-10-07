@@ -1,0 +1,91 @@
+# X Content Engine: non-secret settings. Secrets go in .env.
+# "TBD" values are still open questions (docs/PRD.md section 18).
+
+me:
+  handle: _niihhhall
+  timezone: TBD            # e.g. Asia/Kolkata. Confirm.
+  language: en
+
+output:
+  daily:
+    single: 3
+    thread: 2
+    article: 1
+  drafts_generated:
+    posts: 8
+    articles: 2
+  thread_tweets: { min: 4, max: 10 }
+  article_words: { min: 800, max: 1500 }
+
+schedule:                   # local time in me.timezone
+  ingest: "06:00"
+  draft: "07:00"
+  send_queue: "07:30"
+  approval_cutoff: "22:00"  # unapproved drafts expire
+  summary: "21:00"
+  post_slots: auto          # auto = derived from past engagement; or a list like ["09:00","12:00",...]
+  article_slot: auto
+
+voice:
+  embedding_model: BAAI/bge-small-en-v1.5   # fastembed, 384 dims, local
+  examples_per_draft: 5
+  include_replies: true
+  reply_weight: 0.5
+  pass_threshold: 0.75
+  max_rewrites: 2
+
+similarity_guard:
+  max_cosine: 0.85          # draft vs source text
+  max_ngram_overlap: 0.30
+
+pillars: []                 # inferred from the corpus, then confirmed
+
+sources:
+  youtube:
+    backends: [agent_reach, apify]
+    queries: []             # TBD
+    channels: []            # TBD
+    max_per_day: 10
+  reddit:
+    backends: [agent_reach, apify]
+    subreddits: []          # TBD
+    queries: []
+    max_threads_per_day: 30
+  digg:
+    backends: [scrapling, firecrawl, jina]
+    categories: []          # e.g. technology, ai, world-business
+    max_per_day: 15
+  news:
+    backends: [scrapling, firecrawl, jina]
+  x_competitors:
+    backends: [apify, agent_reach]
+    tweets_per_competitor_initial: 200
+    refresh: weekly
+
+apify:
+  tweet_actor: TBD          # chosen in phase 1
+  following_actor: TBD
+
+following_list:
+  refresh: monthly
+  min_followers: 0          # filter for competitor candidates
+
+slack:
+  approvals_channel: "#x-approvals"
+  alerts_channel: "#x-alerts"
+
+publishing:
+  backend: zernio
+  platform: twitter
+
+website:
+  export_target: TBD        # cms | git | db
+
+llm:
+  provider: anthropic
+  model: TBD
+
+spend_caps_usd_month:       # alert at 80%
+  apify: TBD
+  zernio_x: TBD
+  llm: TBD
