@@ -1,0 +1,30 @@
+---
+inclusion: always
+---
+
+# Git workflow: branch and pull request for every change
+
+Repo: https://github.com/niihhhall/x-content-engine (private). Default branch `main`.
+
+## Rules
+1. **Never commit or push to `main` directly.** `main` changes only when Nihal merges a pull request.
+2. **Every change goes on a branch.** This covers every fix, feature, data-loading code change and doc or steering edit.
+   - The default working branch is `x-content-updater`. (Git doesn't allow spaces, so "x content updater" becomes this name.)
+   - If a PR from `x-content-updater` is still open and unrelated work starts, cut a separate branch from `main` named `x-content-updater-<topic>`, for example `x-content-updater-youtube-source`.
+   - Once its PR is merged, update the branch from `main` before reusing it: `git checkout x-content-updater` then `git pull origin main`.
+3. **Open a pull request into `main`** with `gh pr create`.
+   - Title: under 70 characters.
+   - Body: summary of changes, what was tested, anything left out or blocked.
+4. **Review every PR** with the `pr-review-expert` skill:
+   - blast radius
+   - secrets
+   - tests
+   - breaking changes, especially to `db/schema.sql` and config keys
+
+   Post the review as a PR comment.
+5. **CI must be green** before telling Nihal the PR is ready. Check it with `gh pr checks <n>`. If CI fails, fix it on the same branch.
+6. **Before every commit:**
+   - Run the local checks: `scripts/check_frontmatter.py`, `scripts/check_markdown_references.py`, `scripts/check_no_secrets.py`, and `pytest` (with `PYTHONPATH=src`).
+   - Confirm `.env`, `data/`, `voice-profile.md` and `story-bank.md` are not staged.
+   - Stage files by name or with `git add -A` only after reviewing `git status`.
+7. **Never** force-push, `reset --hard`, delete branches or skip hooks without Nihal's explicit permission. Merging is Nihal's call.

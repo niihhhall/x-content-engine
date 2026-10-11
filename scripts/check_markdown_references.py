@@ -28,8 +28,17 @@ def documents() -> list[Path]:
     return found
 
 
+# Private, gitignored files. They exist only on the owner's machine, so a fresh
+# CI checkout won't have them. References to them are valid even when missing.
+PRIVATE = {
+    (ROOT / ".kiro" / "steering" / "voice-profile.md").resolve(),
+    (ROOT / ".kiro" / "steering" / "story-bank.md").resolve(),
+}
+
+
 def resolves(document: Path, ref: str) -> bool:
-    return (document.parent / ref).resolve().is_file() or (ROOT / ref).resolve().is_file()
+    candidates = [(document.parent / ref).resolve(), (ROOT / ref).resolve()]
+    return any(path.is_file() or path in PRIVATE for path in candidates)
 
 
 def main() -> int:
