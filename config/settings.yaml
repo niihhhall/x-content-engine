@@ -3,7 +3,7 @@
 
 me:
   handle: _niihhhall
-  timezone: TBD            # e.g. Asia/Kolkata. Confirm.
+  timezone: Asia/Kolkata   # New Delhi, IST (UTC+5:30)
   language: en
 
 output:
@@ -63,8 +63,8 @@ sources:
     refresh: weekly
 
 apify:
-  tweet_actor: TBD          # chosen in phase 1
-  following_actor: TBD
+  tweet_actor: xquik~x-tweet-scraper        # chosen in phase 1, $0.00015/tweet
+  following_actor: xquik~x-follower-scraper # chosen in phase 1, $0.00015/account
 
 following_list:
   refresh: monthly

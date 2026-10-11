@@ -310,10 +310,10 @@ Pricing is not verified here. Check current Apify, Zernio and X, and LLM pricing
 | 3 | Timezone and slot times | Derived from past engagement; timezone to be confirmed |
 | 4 | YouTube topics and channels, subreddits, Digg categories, news sites | To be decided |
 | 5 | Content pillars | Inferred from the corpus, then confirmed |
-| 6 | Filter for the competitor list (minimum followers, niche) | Everyone followed, auto-tagged, then reviewed manually |
+| 6 | Filter for the competitor list (minimum followers, niche) | Everyone followed, auto-tagged, then reviewed manually. Phase 1: the following list has only 28 accounts (loaded as `candidate`, source `following_list`), so manual competitor adds are expected (`accounts.source = 'manual'`). |
 | 7 | Where the Slack bot and jobs run (PC or server) | PC |
 | 8 | Website stack and export method | To be decided |
-| 9 | Apify actors for tweets and the following list | Chosen during phase 1 |
+| 9 | Apify actors for tweets and the following list | Decided in phase 1: `xquik~x-tweet-scraper` (profile `/with_replies` URL, `respectProfileSubpages`, returned 317 of 320 tweets for $0.05) and `xquik~x-follower-scraper` (`relation: following`, 28 accounts, under $0.001). Both $0.00015 per item. |
 | 10 | Story bank interview | Recommended. Optional. |
 | 11 | Replies and quote tweets in scope? | No |
 | 12 | Article length | 800 to 1,500 words |

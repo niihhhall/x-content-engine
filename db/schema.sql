@@ -76,6 +76,8 @@ CREATE TABLE IF NOT EXISTS voice_corpus (
 );
 CREATE INDEX IF NOT EXISTS voice_corpus_embedding_idx
   ON voice_corpus USING hnsw (embedding vector_cosine_ops);
+-- one corpus row per tweet (draft rows have tweet_id NULL, which never conflicts)
+CREATE UNIQUE INDEX IF NOT EXISTS voice_corpus_tweet_id_key ON voice_corpus (tweet_id);
 
 CREATE TABLE IF NOT EXISTS voice_profiles (
   id          BIGSERIAL PRIMARY KEY,

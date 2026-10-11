@@ -18,6 +18,11 @@ not likers. That is a platform wall, not a client limitation.
 
 Caching: in-process LRU (256 entries, 6h TTL). force_refresh=True to bypass.
 Retries transient 429/5xx (3 attempts, exponential backoff + jitter).
+
+Batch jobs (full history, following list) use run_actor(): it starts the run
+async, polls it, and reads usageTotalUsd so the real cost can be logged. The
+token travels in the Authorization header, never in a URL, so it cannot leak
+into an exception message or a log line.
 """
 from __future__ import annotations
 import os
@@ -30,7 +35,13 @@ import requests
 from ._env import load_env
 
 ACTOR = "xquik~x-tweet-scraper"
+FOLLOWER_ACTOR = "xquik~x-follower-scraper"
 RUN_SYNC = "https://api.apify.com/v2/acts/{actor}/run-sync-get-dataset-items"
+RUN_START = "https://api.apify.com/v2/acts/{actor}/runs"
+RUN_STATUS = "https://api.apify.com/v2/actor-runs/{run_id}"
+RUN_ABORT = "https://api.apify.com/v2/actor-runs/{run_id}/abort"
+DATASET_ITEMS = "https://api.apify.com/v2/datasets/{dataset_id}/items"
+TERMINAL_STATUSES = {"SUCCEEDED", "FAILED", "ABORTED", "TIMED-OUT"}
 RETRYABLE_STATUSES = {429, 500, 502, 503, 504}
 CACHE_MAX_ENTRIES = 256
 CACHE_TTL_SECONDS = 6 * 60 * 60
@@ -113,24 +124,122 @@ class ApifyClient:
         while len(self._cache) > CACHE_MAX_ENTRIES:
             self._cache.popitem(last=False)
 
+    def _headers(self) -> dict:
+        return {"Authorization": f"Bearer {self._require()}"}
+
     @_retry()
-    def _run(self, payload: dict) -> list[dict]:
+    def _request(self, method: str, url: str, **kwargs) -> Any:
         try:
-            r = requests.post(RUN_SYNC.format(actor=ACTOR),
-                              params={"token": self._require()}, json=payload,
-                              timeout=self.timeout)
+            r = requests.request(method, url, headers=self._headers(),
+                                 timeout=self.timeout, **kwargs)
         except requests.RequestException as e:
-            err = ApifyError(f"network error: {e}"); err.status = 503; raise err
+            # type name only: requests messages can echo the URL
+            err = ApifyError(f"network error: {type(e).__name__}"); err.status = 503; raise err
         if r.status_code >= 400:
-            err = ApifyError(f"actor returned {r.status_code}: {r.text[:200]}")
+            err = ApifyError(f"Apify returned {r.status_code}: {r.text[:200]}")
             err.status = r.status_code; raise err
-        data = r.json()
+        return r.json()
+
+    @staticmethod
+    def _check_items(data: Any) -> list[dict]:
         if not isinstance(data, list):
             raise ApifyError(f"unexpected response shape: {str(data)[:150]}")
         # the actor emits a single diagnostic object when the input is empty/invalid
         if data and isinstance(data[0], dict) and data[0].get("resultType") == "diagnostic":
             raise ApifyError(f"actor diagnostic: {data[0].get('message')}")
         return data
+
+    def _run(self, payload: dict, actor: str = ACTOR) -> list[dict]:
+        data = self._request("POST", RUN_SYNC.format(actor=actor), json=payload)
+        return self._check_items(data)
+
+    @staticmethod
+    def _run_info(run: dict) -> dict:
+        return {
+            "apify_run_id": run.get("id"),
+            "status": run.get("status"),
+            "status_message": run.get("statusMessage"),
+            "usage_total_usd": float(run.get("usageTotalUsd") or 0.0),
+            "dataset_id": run.get("defaultDatasetId"),
+            "started_at": run.get("startedAt"),
+            "finished_at": run.get("finishedAt"),
+        }
+
+    def run_actor(self, payload: dict, actor: str = ACTOR, max_charge_usd: float = 0.10,
+                  poll_seconds: float = 5.0, max_wait_seconds: float = 900) -> tuple[list[dict], dict]:
+        """Start an async run, wait for it, return (items, run_info).
+
+        run_info carries the Apify run id, status and the real usageTotalUsd.
+        The spend cap goes to Apify as maxTotalChargeUsd, so a run can never
+        cost more than max_charge_usd.
+        """
+        run = self._request("POST", RUN_START.format(actor=actor), json=payload,
+                            params={"maxTotalChargeUsd": max_charge_usd})["data"]
+        deadline = time.time() + max_wait_seconds
+        while run.get("status") not in TERMINAL_STATUSES:
+            if time.time() > deadline:
+                # stop the run so it cannot keep billing, then read what it cost
+                last_status = run.get("status")
+                try:
+                    self._request("POST", RUN_ABORT.format(run_id=run["id"]))
+                except ApifyError:
+                    pass  # it may have just finished; the status read below tells us
+                time.sleep(2)
+                info = self._run_info(
+                    self._request("GET", RUN_STATUS.format(run_id=run["id"]))["data"])
+                err = ApifyError(f"run {info['apify_run_id']} still {last_status} after "
+                                 f"{max_wait_seconds}s, aborted (now {info['status']})")
+                err.run_info = info
+                raise err
+            time.sleep(poll_seconds)
+            run = self._request("GET", RUN_STATUS.format(run_id=run["id"]))["data"]
+        # usage is settled a moment after the run ends; read it once more
+        time.sleep(2)
+        run = self._request("GET", RUN_STATUS.format(run_id=run["id"]))["data"]
+        info = self._run_info(run)
+        if run.get("status") != "SUCCEEDED":
+            err = ApifyError(f"run {info['apify_run_id']} ended {info['status']}: {info['status_message']}")
+            err.run_info = info
+            raise err
+        items = self._request("GET", DATASET_ITEMS.format(dataset_id=info["dataset_id"]),
+                              params={"clean": "true", "format": "json"})
+        items = [i for i in self._check_items(items) if isinstance(i, dict)]
+        return items, info
+
+    # ---- batch methods (real cost reported) ----
+    def fetch_full_history(self, handle: str, max_items: int = 2000,
+                           max_charge_usd: float = 0.50) -> tuple[list[dict], dict]:
+        """Every tweet the handle wrote: posts, threads, replies, quotes and
+        reposts, read from the profile's /with_replies tab."""
+        h = handle.lstrip("@")
+        return self.run_actor({
+            "startUrls": [f"https://x.com/{h}/with_replies"],
+            "respectProfileSubpages": True,
+            "maxItems": max_items,
+            "outputVariant": "rich",
+        }, ACTOR, max_charge_usd)
+
+    def fetch_history_by_search(self, handle: str, max_items: int = 2000,
+                                max_charge_usd: float = 0.50) -> tuple[list[dict], dict]:
+        """Fallback for fetch_full_history: X search for from:<handle>."""
+        h = handle.lstrip("@")
+        return self.run_actor({
+            "searchTerms": [f"from:{h}"],
+            "queryType": "Latest",
+            "maxItems": max_items,
+            "outputVariant": "rich",
+        }, ACTOR, max_charge_usd)
+
+    def fetch_following(self, handle: str, max_items: int = 1000,
+                        max_charge_usd: float = 0.10) -> tuple[list[dict], dict]:
+        """Accounts the handle follows, with full profile fields."""
+        h = handle.lstrip("@")
+        return self.run_actor({
+            "twitterHandles": [h],
+            "relation": "following",
+            "maxItems": max_items,
+            "outputMode": "full",
+        }, FOLLOWER_ACTOR, max_charge_usd)
 
     # ---- public read methods ----
     def fetch_user_tweets(self, handle: str, max_items: int = 30,
@@ -141,7 +250,7 @@ class ApifyClient:
         if not force_refresh and (c := self._cget(ck)) is not None:
             return c
         # No queryType here: the actor ignores it for account timelines.
-        rows = self._run({"twitterHandles": [h], "maxItems": max_items})
+        rows = self._run({"twitterHandles": [h], "maxItems": max_items}, ACTOR)
         out = [_tweet(t) for t in rows if isinstance(t, dict) and t.get("id")]
         self._cput(ck, out)
         return out
@@ -163,7 +272,7 @@ class ApifyClient:
         ck = f"search:{query}:{max_items}:{sort}"
         if not force_refresh and (c := self._cget(ck)) is not None:
             return c
-        rows = self._run({"searchTerms": [query], "maxItems": max_items, "queryType": sort})
+        rows = self._run({"searchTerms": [query], "maxItems": max_items, "queryType": sort}, ACTOR)
         out = [_tweet(t) for t in rows if isinstance(t, dict) and t.get("id")]
         self._cput(ck, out)
         return out
@@ -175,7 +284,7 @@ class ApifyClient:
         ck = f"replies:{tweet_url}:{max_items}"
         if not force_refresh and (c := self._cget(ck)) is not None:
             return c
-        rows = self._run({"startUrls": [tweet_url], "maxItems": max_items})
+        rows = self._run({"startUrls": [tweet_url], "maxItems": max_items}, ACTOR)
         out = [_tweet(t) for t in rows if isinstance(t, dict) and t.get("id") and t.get("isReply")]
         self._cput(ck, out)
         return out
