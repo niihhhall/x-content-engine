@@ -1,6 +1,9 @@
 # No en dashes or em dashes
 
-Nihal's rule for everything in this project. It has no exceptions.
+Nihal's rule for everything this project writes. The one exception is
+vendored upstream code listed in `VENDORED.md` (for example
+`.kiro/skills/last30days/`): it stays byte-identical to upstream, so never
+"fix" dashes there. Text produced from it (briefs, drafts) still follows the rule.
 
 ## The rule
 

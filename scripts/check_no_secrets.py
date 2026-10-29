@@ -56,22 +56,68 @@ def candidate_files() -> list[str]:
 def personal_handle() -> str | None:
     """The owner's X handle from X_HANDLE (environment or the local .env), lowercased.
 
-    CI has no .env, so this check only runs on the owner's machine, which is
-    where a handle would be typed into a file in the first place.
+    The .env file is parsed with python-dotenv, the same parser the engine uses,
+    so quotes and inline comments are handled. CI has no .env, so this check only
+    runs on the owner's machine, which is where a handle would be typed into a
+    file in the first place.
     """
     value = os.environ.get("X_HANDLE")
     env_file = ROOT / ".env"
     if not value and env_file.is_file():
-        match = re.search(r"^X_HANDLE=(.*)$", env_file.read_text(encoding="utf-8"), re.M)
-        value = match.group(1).split("#")[0] if match else None
-    value = (value or "").strip().lstrip("@").lower()
+        try:
+            from dotenv import dotenv_values
+        except ImportError:  # pragma: no cover
+            dotenv_values = None
+        if dotenv_values is not None:
+            value = dotenv_values(env_file, encoding="utf-8").get("X_HANDLE")
+    value = (value or "").strip().strip("\"'").strip().lstrip("@").lower()
     return value or None
+
+
+def staged_files() -> list[str]:
+    """Files added, copied, modified or renamed in the index (what the next commit holds)."""
+    out = subprocess.run(
+        ["git", "diff", "--cached", "--name-only", "-z", "--diff-filter=ACMR"],
+        cwd=ROOT, capture_output=True, text=True, check=True,
+    ).stdout
+    return sorted({p for p in out.split("\0") if p})
+
+
+def staged_text(rel: str) -> str | None:
+    """The staged (index) version of a file as UTF-8, or None if it is not readable text."""
+    data = subprocess.run(["git", "show", f":{rel}"], cwd=ROOT,
+                          capture_output=True, check=True).stdout
+    try:
+        return data.decode("utf-8")
+    except UnicodeDecodeError:
+        return None
+
+
+def scan_text(label: str, rel: str, text: str, handle: str | None, problems: list[str]) -> None:
+    """Personal-template, handle and key-shape checks on one version of a file."""
+    if rel in PERSONAL_TEMPLATES and FILLED_MARKER.search(text[:4000]):
+        problems.append(
+            f"{label}: marked `filled: yes` and not ignored. It holds personal "
+            f"material; keep it in .gitignore.")
+
+    # re.escape keeps the handle literal, so the pattern cannot backtrack badly.
+    if handle and re.search(rf"(?<![A-Za-z0-9_]){re.escape(handle)}(?![A-Za-z0-9_])",
+                            text, re.I):
+        problems.append(f"{label}: contains your X handle (X_HANDLE). Keep it in .env only; "
+                        "the repo is meant to be public.")
+
+    for name, pattern in SECRET_PATTERNS:
+        match = pattern.search(text)
+        if match:
+            line = text[:match.start()].count("\n") + 1
+            problems.append(f"{label}:{line}: looks like a live {name}. If real, rotate it.")
 
 
 def main() -> int:
     problems: list[str] = []
     files = candidate_files()
     handle = personal_handle()
+    working: dict[str, str] = {}
 
     for rel in files:
         if FORBIDDEN_NAMES.search(rel) and not TEMPLATE_NAMES.search(rel):
@@ -83,33 +129,27 @@ def main() -> int:
         if path.suffix.lower() not in TEXT_SUFFIXES or not path.is_file():
             continue
         try:
-            text = path.read_text(encoding="utf-8")
+            working[rel] = path.read_text(encoding="utf-8")
         except (UnicodeDecodeError, OSError):
             continue
+        scan_text(rel, rel, working[rel], handle, problems)
 
-        if rel in PERSONAL_TEMPLATES and FILLED_MARKER.search(text[:4000]):
-            problems.append(
-                f"{rel}: marked `filled: yes` and not ignored. It holds personal "
-                f"material; keep it in .gitignore.")
-
-        if handle and re.search(rf"(?<![A-Za-z0-9_]){re.escape(handle)}(?![A-Za-z0-9_])",
-                                text, re.I):
-            problems.append(f"{rel}: contains your X handle (X_HANDLE). Keep it in .env only; "
-                            "the repo is meant to be public.")
-
-        for label, pattern in SECRET_PATTERNS:
-            match = pattern.search(text)
-            if match:
-                line = text[:match.start()].count("\n") + 1
-                problems.append(f"{rel}:{line}: looks like a live {label}. If real, rotate it.")
+    # The index can differ from the working tree: a secret or handle that was
+    # staged and then removed only on disk would still be committed.
+    for rel in staged_files():
+        if Path(rel).suffix.lower() not in TEXT_SUFFIXES:
+            continue
+        text = staged_text(rel)
+        if text is not None and text != working.get(rel):
+            scan_text(f"{rel} (staged)", rel, text, handle, problems)
 
     if problems:
         print("Credential problems:\n" + "\n".join("  " + p for p in problems))
         return 1
 
-    print(f"OK: {len(files)} committable files, no .env and no credential patterns.")
+    print(f"OK: {len(files)} committable files plus staged changes, no .env and no "
+          "credential patterns.")
     return 0
-
 
 if __name__ == "__main__":
     sys.exit(main())

@@ -56,7 +56,10 @@ def unencoded_text_io(tree: ast.AST):
             mode = args[0] if args else next(
                 (k.value for k in node.keywords if k.arg == "mode"), None)
             if mode is None:
-                if builtin:
+                # builtin open(path) is text mode. A bare attribute call with no
+                # arguments at all, like path.open(), is pathlib's text mode too;
+                # webbrowser.open(url) and urlopen(req) always pass an argument.
+                if builtin or (not node.args and not node.keywords):
                     yield node.lineno, "open"
             elif isinstance(mode, ast.Constant) and isinstance(mode.value, str) \
                     and set(mode.value) <= MODE_CHARS and "b" not in mode.value:

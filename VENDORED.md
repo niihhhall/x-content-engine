@@ -7,7 +7,7 @@ are kept, and every copied or adapted file is listed here.
 
 | Kind | Meaning | Repo checks |
 |---|---|---|
-| **Vendored** | Copied byte for byte from upstream. Never edited here, so an update is a clean re-copy. | Skipped by the dash, reference and frontmatter-name rules (listed in `VENDORED_PATHS` below). Still scanned for secrets. |
+| **Vendored** | Copied byte for byte from upstream. Never edited here, so an update is a clean re-copy. Bugs are reported upstream. | Skipped by the dash, Markdown reference and text-encoding checks (paths listed in `VENDORED_PATHS` below). Still scanned for secrets and the owner's handle; frontmatter must still parse. |
 | **Adapted** | Started from upstream, then rewritten for this project. Owned here. | All checks apply. |
 
 ## last30days (vendored)

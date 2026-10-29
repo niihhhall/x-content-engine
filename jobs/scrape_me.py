@@ -31,7 +31,8 @@ def main() -> int:
     ap.add_argument("--from-raw", action="store_true", help="reload the newest raw files instead of scraping")
     args = ap.parse_args()
 
-    handle = my_handle()
+    # the handle is only needed for a paid scrape, so --from-raw works without X_HANDLE
+    handle = None if args.from_raw else my_handle()
     client = ApifyClient(timeout=120)
     with connect() as conn:
         if args.from_raw:

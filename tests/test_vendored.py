@@ -32,3 +32,31 @@ def test_manifest_without_block_vendors_nothing(tmp_path):
 def test_personal_handle_from_env(monkeypatch):
     monkeypatch.setenv("X_HANDLE", "@Some_User")
     assert secrets_check.personal_handle() == "some_user"
+
+
+def test_personal_handle_from_quoted_dotenv(monkeypatch, tmp_path):
+    (tmp_path / ".env").write_text('X_HANDLE="@Quoted_User"  # mine\n', encoding="utf-8")
+    monkeypatch.delenv("X_HANDLE", raising=False)
+    monkeypatch.setattr(secrets_check, "ROOT", tmp_path)
+    assert secrets_check.personal_handle() == "quoted_user"
+
+
+def test_handle_only_in_staged_version_fails(monkeypatch, tmp_path, capsys):
+    (tmp_path / "notes.md").write_text("clean on disk", encoding="utf-8")
+    monkeypatch.setenv("X_HANDLE", "some_user")
+    monkeypatch.setattr(secrets_check, "ROOT", tmp_path)
+    monkeypatch.setattr(secrets_check, "candidate_files", lambda: ["notes.md"])
+    monkeypatch.setattr(secrets_check, "staged_files", lambda: ["notes.md"])
+    monkeypatch.setattr(secrets_check, "staged_text", lambda rel: "follow @some_user")
+    assert secrets_check.main() == 1
+    assert "notes.md (staged): contains your X handle" in capsys.readouterr().out
+
+
+def test_encoding_check_flags_bare_path_open():
+    import ast
+    enc_spec = importlib.util.spec_from_file_location("check_text_encoding",
+                                                      SCRIPTS / "check_text_encoding.py")
+    enc = importlib.util.module_from_spec(enc_spec)
+    enc_spec.loader.exec_module(enc)
+    tree = ast.parse("p.open()\nwebbrowser.open(url)\np.open('rb')\nopen(x)\np.open(encoding='utf-8')")
+    assert sorted(line for line, _ in enc.unencoded_text_io(tree)) == [1, 4]

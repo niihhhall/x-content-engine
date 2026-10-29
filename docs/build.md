@@ -116,12 +116,12 @@ SCHEDULE (Zernio), WEBSITE EXPORT, LOG AND METRICS.
 | `tests/test_classify.py` (11 tests) | Tweet kinds: post, thread, reply, quote, retweet, article; self-thread walk; account key; helpers | local and CI |
 | `tests/test_corpus.py` (5 tests) | Corpus selection, engagement weights, mention and media link stripping | local and CI |
 | `tests/test_no_dashes.py` (6 tests) | The dash check finds both characters in any text file type, passes plain hyphens, skips binary files, fails on non-UTF-8 text, scans end to end through `main()`, and catches a dash that is only in the staged version | local and CI |
-| `scripts/check_no_secrets.py` | No `.env`, key pattern or owner's X handle would be committed; private voice files not tracked | local and CI |
+| `scripts/check_no_secrets.py` | No `.env`, key pattern or owner's X handle would be committed, in the working copy or the staged copy; private voice files not tracked | local and CI |
 | `scripts/check_frontmatter.py` | All 6 skills parse | local and CI |
 | `scripts/check_markdown_references.py` | Every backticked `.md` path resolves | local and CI |
 | `scripts/check_no_dashes.py` | No em dash or en dash in any committable text file or staged version (every suffix; binary skipped with a log line; unreadable text fails). Proved once against real git with a staged probe file. | local and CI |
 | `scripts/check_text_encoding.py` | Every Python text read and write names its encoding (Windows safe); vendored code skipped | local and CI |
-| `tests/test_config.py` (3 tests), `tests/test_vendored.py` (4 tests) | Handle comes from `X_HANDLE`, not a committed file; vendored path list; handle guard | local and CI |
+| `tests/test_config.py` (3 tests), `tests/test_vendored.py` (7 tests) | Handle comes from `X_HANDLE`, not a committed file; vendored path list; handle guard (quoted .env values, staged-only copies); bare `path.open()` caught | local and CI |
 | `scripts/check_actor_inputs.py` | Every Apify input key exists in the actor schema | local only (needs network) |
 | Live idempotency run | Re-running `jobs/scrape_me.py` and `jobs/build_voice.py` changes no row counts | done once in Phase 1 |
 | Live keys check | `DATABASE_URL` connects; `APIFY_TOKEN` returns 200 (FREE plan) | done 2026-10-29 |
