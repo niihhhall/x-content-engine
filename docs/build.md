@@ -52,6 +52,7 @@ SCHEDULE (Zernio), WEBSITE EXPORT, LOG AND METRICS.
 | No-dash rule, build tracking files, tests in CI | MARKEYE-112, MARKEYE-113, MARKEYE-137 | PR 2 merged 2026-10-29, CI green |
 | v0.2.0: last30days skill, x-skills updates, README, VERSION, handle out of git | MARKEYE-142 | PR 3 merged 2026-10-29, CI green, CodeRabbit resolved |
 | fastfetch (`ff`) vendored with an engine wrapper and agent rule | MARKEYE-145 | PR 4 merged 2026-10-29: 13 wrapper tests, ff's 201 offline tests, live call DONE 4/4 in 2.9 s |
+| Project Python in `.venv` (no package clashes with other projects) | none | `pip check` clean; 45 tests, ff self-tests, live ff call and Neon counts pass inside `.venv` |
 | Voice profile draft | MARKEYE-109 | `.kiro/steering/voice-profile.md` and `voice_profiles` v1 in Neon (not active) |
 
 ## 4. Now (in progress)
