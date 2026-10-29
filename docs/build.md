@@ -5,7 +5,7 @@ what comes next. Read it at the start of every session. Update it after every
 finished piece of work (rules in `.kiro/steering/build-tracking.md`).
 
 - Last updated: 2026-10-29
-- Current milestone: **M1 Voice** (code done, waiting on Nihal's approval)
+- Current milestone: **M1 Voice** (code done, waiting on Nihal's approval). Version 0.2.0 is on `main`.
 - Next milestone to build: **M2 First source (YouTube to drafts)**
 - Linear project: [X Content Engine](https://linear.app/markeye/project/x-content-engine-c8d25f5205f4) (team Markeye, issues MARKEYE-103 to MARKEYE-141)
 - Repo: https://github.com/niihhhall/x-content-engine (private). Default branch `main`, work branch `x-content-updater`.
@@ -49,16 +49,14 @@ SCHEDULE (Zernio), WEBSITE EXPORT, LOG AND METRICS.
 | Full X history and following list scraped (Apify) | MARKEYE-106 | 317 of 320 tweets, 28 accounts, $0.1458 total |
 | Voice corpus with local embeddings and voice stats | MARKEYE-107 | 232 corpus rows, all embedded; `data/voice/stats.json` |
 | Phase 1 review fixes (classifier, timeout, stuck runs, renames) | MARKEYE-108 | 16 tests pass |
+| No-dash rule, build tracking files, tests in CI | MARKEYE-112, MARKEYE-113, MARKEYE-137 | PR 2 merged 2026-10-29, CI green |
+| v0.2.0: last30days skill, x-skills updates, README, VERSION, handle out of git | MARKEYE-142 | PR 3 merged 2026-10-29, CI green, CodeRabbit resolved |
 | Voice profile draft | MARKEYE-109 | `.kiro/steering/voice-profile.md` and `voice_profiles` v1 in Neon (not active) |
 
 ## 4. Now (in progress)
 
 | Item | Linear | State |
 |---|---|---|
-| No en dash or em dash rule in steering, skills, references and CI | MARKEYE-112 | In review, [PR 2](https://github.com/niihhhall/x-content-engine/pull/2) |
-| Build tracking files: this file, `docs/code-map.md`, steering rule | MARKEYE-113 | In review, [PR 2](https://github.com/niihhhall/x-content-engine/pull/2) |
-| Run unit tests and the no-dash check in CI | MARKEYE-137 | In review, [PR 2](https://github.com/niihhhall/x-content-engine/pull/2) |
-| Open source readiness v0.2.0: last30days skill, x-skills updates, README, VERSION, CHANGELOG, handle out of git | MARKEYE-142 | In review, PR 3 (branch `x-content-updater-oss`, merge after PR 2) |
 | Voice profile approval (8 questions) | MARKEYE-109 | Waiting on Nihal |
 
 ## 5. Left, in build order
@@ -151,6 +149,7 @@ SCHEDULE (Zernio), WEBSITE EXPORT, LOG AND METRICS.
 ## 8. What we should add (not in the PRD yet)
 
 - Use `last30days` as a research source for briefs (MARKEYE-143).
+- Use fastfetch (`ff`) for fact checks, brief enrichment and news pages; needs a license first (MARKEYE-145).
 - Before the repo goes public: remove the handle and owner name from old commits, or publish from a fresh history (MARKEYE-144).
 - A dry-run mode for every job (writes nothing, posts nothing) for safe tests.
 - A health command that checks every key and backend in one run.
