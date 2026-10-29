@@ -4,6 +4,17 @@ All notable changes to this project. The format follows
 [Keep a Changelog](https://keepachangelog.com/en/1.1.0/) and the project uses
 [Semantic Versioning](https://semver.org/). The current version is in `VERSION`.
 
+## [0.3.0] - 2026-10-29
+
+### Added
+- fastfetch (`ff`) web research tool, vendored at `vendor/fastfetch/`. See `VENDORED.md`.
+- `engine.research.fastfetch`: `research`, `get`, `decide` and `doctor` from Python, with tests.
+- `.kiro/steering/web-research.md`: how agents research and fact check with `ff`.
+- Optional `FF_*` keys in `.env.example`.
+
+### Changed
+- `requirements.txt` pins fastfetch's packages.
+
 ## [0.2.0] - 2026-10-29
 
 ### Added

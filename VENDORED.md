@@ -21,6 +21,27 @@ are kept, and every copied or adapted file is listed here.
 
 To update: copy the upstream `skills/last30days/` folder again (minus `assets/`), keep the `LICENSE`, then change the version and commit above.
 
+## fastfetch (vendored)
+
+- Upstream: https://github.com/unik47/fastfetch
+- License: the upstream repo has no license file yet. Used here with the owner's
+  permission (Nihal, 2026-10-29). Add a license upstream before this repo goes public.
+- Version: commit `7c07ccfce3b5943c6e84f144a23a9bceae01c8e2` (2026-10-23).
+- Copied: the whole repo to `vendor/fastfetch/`, minus `venv/`, `run/`, `cache/` and `keys.json`.
+- Role here: web research and fact checks. `ff research` searches 3 to 5 angles and reads the
+  useful pages; `ff get` reads given URLs; `ff decide` says which claims need the web. Every
+  answer is one JSON object with an honest `DONE` or `SHORT n/N` verdict.
+- How the engine calls it: `src/engine/research/fastfetch.py` (runs `vendor/fastfetch/ff.py`
+  with this project's Python). Agent rule: `.kiro/steering/web-research.md`.
+- Keys: all optional. Set `FF_SERPER_KEY`, `FF_PARALLEL_KEY`, `FF_TAVILY_KEY`, `FF_BRAVE_KEY`
+  in `.env`; environment values win over `keys.json`. Keyed API lanes are used first; the
+  bing, brave and ddg page-copy lanes are a last resort with strict caps.
+- State it writes (gitignored): `vendor/fastfetch/run/` (lane counters, warm helper) and
+  `vendor/fastfetch/cache/` (1-hour page cache).
+
+To update: copy the upstream repo again with the same exclusions, then change the commit above
+and run `python vendor/fastfetch/ff.py test`.
+
 ## x-skills (adapted)
 
 - Upstream: https://github.com/sergebulaev/x-skills
@@ -39,4 +60,5 @@ To update: copy the upstream `skills/last30days/` folder again (minus `assets/`)
 <!-- VENDORED_PATHS: one path prefix per line, read by scripts/_vendored.py -->
 ```
 .kiro/skills/last30days/
+vendor/fastfetch/
 ```

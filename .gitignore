@@ -6,6 +6,12 @@
 # Data: database dumps, raw scrapes, scraped content
 data/
 
+# fastfetch keys and local state (vendor/fastfetch has its own .gitignore too)
+vendor/fastfetch/keys.json
+vendor/fastfetch/run/
+vendor/fastfetch/cache/
+vendor/fastfetch/venv/
+
 # Private voice data
 .kiro/steering/voice-profile.md
 .kiro/steering/story-bank.md

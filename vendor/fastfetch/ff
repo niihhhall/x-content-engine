@@ -1,0 +1,7 @@
+#!/bin/sh
+# ff - fast web research. Uses this folder's venv if present (macOS / Linux).
+DIR=$(cd "$(dirname "$0")" && pwd)
+if [ -x "$DIR/venv/bin/python" ]; then
+  exec "$DIR/venv/bin/python" -X utf8 "$DIR/ff.py" "$@"
+fi
+exec python3 -X utf8 "$DIR/ff.py" "$@"

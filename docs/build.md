@@ -5,7 +5,7 @@ what comes next. Read it at the start of every session. Update it after every
 finished piece of work (rules in `.kiro/steering/build-tracking.md`).
 
 - Last updated: 2026-10-29
-- Current milestone: **M1 Voice** (code done, waiting on Nihal's approval)
+- Current milestone: **M1 Voice** (code done, waiting on Nihal's approval). Version 0.2.0 is on `main`.
 - Next milestone to build: **M2 First source (YouTube to drafts)**
 - Linear project: [X Content Engine](https://linear.app/markeye/project/x-content-engine-c8d25f5205f4) (team Markeye, issues MARKEYE-103 to MARKEYE-141)
 - Repo: https://github.com/niihhhall/x-content-engine (private). Default branch `main`, work branch `x-content-updater`.
@@ -49,16 +49,15 @@ SCHEDULE (Zernio), WEBSITE EXPORT, LOG AND METRICS.
 | Full X history and following list scraped (Apify) | MARKEYE-106 | 317 of 320 tweets, 28 accounts, $0.1458 total |
 | Voice corpus with local embeddings and voice stats | MARKEYE-107 | 232 corpus rows, all embedded; `data/voice/stats.json` |
 | Phase 1 review fixes (classifier, timeout, stuck runs, renames) | MARKEYE-108 | 16 tests pass |
+| No-dash rule, build tracking files, tests in CI | MARKEYE-112, MARKEYE-113, MARKEYE-137 | PR 2 merged 2026-10-29, CI green |
+| v0.2.0: last30days skill, x-skills updates, README, VERSION, handle out of git | MARKEYE-142 | PR 3 merged 2026-10-29, CI green, CodeRabbit resolved |
+| fastfetch (`ff`) vendored with an engine wrapper and agent rule | MARKEYE-145 | PR 4: 8 wrapper tests, ff's 201 offline tests, live call DONE 4/4 in 2.9 s |
 | Voice profile draft | MARKEYE-109 | `.kiro/steering/voice-profile.md` and `voice_profiles` v1 in Neon (not active) |
 
 ## 4. Now (in progress)
 
 | Item | Linear | State |
 |---|---|---|
-| No en dash or em dash rule in steering, skills, references and CI | MARKEYE-112 | In review, [PR 2](https://github.com/niihhhall/x-content-engine/pull/2) |
-| Build tracking files: this file, `docs/code-map.md`, steering rule | MARKEYE-113 | In review, [PR 2](https://github.com/niihhhall/x-content-engine/pull/2) |
-| Run unit tests and the no-dash check in CI | MARKEYE-137 | In review, [PR 2](https://github.com/niihhhall/x-content-engine/pull/2) |
-| Open source readiness v0.2.0: last30days skill, x-skills updates, README, VERSION, CHANGELOG, handle out of git | MARKEYE-142 | In review, PR 3 (branch `x-content-updater-oss`, merge after PR 2) |
 | Voice profile approval (8 questions) | MARKEYE-109 | Waiting on Nihal |
 
 ## 5. Left, in build order
@@ -122,6 +121,8 @@ SCHEDULE (Zernio), WEBSITE EXPORT, LOG AND METRICS.
 | `scripts/check_no_dashes.py` | No em dash or en dash in any committable text file or staged version (every suffix; binary skipped with a log line; unreadable text fails). Proved once against real git with a staged probe file. | local and CI |
 | `scripts/check_text_encoding.py` | Every Python text read and write names its encoding (Windows safe); vendored code skipped | local and CI |
 | `tests/test_config.py` (3 tests), `tests/test_vendored.py` (7 tests) | Handle comes from `X_HANDLE`, not a committed file; vendored path list; handle guard (quoted .env values, staged-only copies); bare `path.open()` caught | local and CI |
+| `tests/test_fastfetch.py` (13 tests) | fastfetch wrapper builds the right arguments, parses DONE and SHORT, rejects bad URLs and output, handles timeouts, raises on ff error objects, reads `get` results, leaves the budget to ff | local and CI |
+| `python vendor/fastfetch/ff.py test` | fastfetch's own 201 offline tests | local |
 | `scripts/check_actor_inputs.py` | Every Apify input key exists in the actor schema | local only (needs network) |
 | Live idempotency run | Re-running `jobs/scrape_me.py` and `jobs/build_voice.py` changes no row counts | done once in Phase 1 |
 | Live keys check | `DATABASE_URL` connects; `APIFY_TOKEN` returns 200 (FREE plan) | done 2026-10-29 |
@@ -151,6 +152,7 @@ SCHEDULE (Zernio), WEBSITE EXPORT, LOG AND METRICS.
 ## 8. What we should add (not in the PRD yet)
 
 - Use `last30days` as a research source for briefs (MARKEYE-143).
+- Build on fastfetch: fact check gate before Slack, brief enrichment, and `ff get` as the first news and Digg article reader (MARKEYE-146).
 - Before the repo goes public: remove the handle and owner name from old commits, or publish from a fresh history (MARKEYE-144).
 - A dry-run mode for every job (writes nothing, posts nothing) for safe tests.
 - A health command that checks every key and backend in one run.
@@ -162,7 +164,7 @@ SCHEDULE (Zernio), WEBSITE EXPORT, LOG AND METRICS.
 - Neon: 1 `me` account, 28 following accounts, 317 tweets (post 87, quote 11, reply 201, retweet 18), 232 corpus rows, 1 voice profile (not active), 6 scrape runs.
 - Newest scraped tweet: 2026-10-07. Followers at scrape time: 47.
 - Apify spend so far: $0.1458. Apify plan: FREE.
-- Version: 0.2.0 (`VERSION`, `CHANGELOG.md`).
+- Version: 0.3.0 (`VERSION`, `CHANGELOG.md`).
 - `.env` holds `X_HANDLE`, `DATABASE_URL` and `APIFY_TOKEN`.
 
 ## 10. Code we can reuse from Nihal's other repos
