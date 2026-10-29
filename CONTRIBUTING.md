@@ -15,7 +15,7 @@ Use the project's own Python so its packages never clash with other projects:
 
 ```bash
 python -m venv .venv
-.venv\Scripts\activate        # Windows (PowerShell); macOS/Linux: source .venv/bin/activate
+.\.venv\Scripts\Activate.ps1  # Windows (PowerShell); macOS/Linux: source .venv/bin/activate
 python -m pip install -r requirements.txt
 ```
 

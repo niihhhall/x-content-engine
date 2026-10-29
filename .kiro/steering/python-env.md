@@ -10,7 +10,8 @@ This project has its own Python in `.venv` (gitignored). Its packages come from
   activate it first: `.venv\Scripts\activate`. On macOS/Linux use `.venv/bin/python`.
 - Install packages only into `.venv`: `.venv\Scripts\python -m pip install -r requirements.txt`.
   Never run a bare `pip install` or `python -m pip install` with the shared Python.
-- Tests: `$env:PYTHONPATH="src"; .venv\Scripts\python -m pytest -q tests -p no:asyncio`.
+- Tests on Windows (PowerShell): `$env:PYTHONPATH="src"; .venv\Scripts\python -m pytest -q tests -p no:asyncio`.
+- Tests on macOS/Linux: `PYTHONPATH=src .venv/bin/python -m pytest -q tests -p no:asyncio`.
 - fastfetch runs with the same Python as its caller, so calling it through
   `engine.research.fastfetch` from `.venv` keeps it inside `.venv` too.
 - If `.venv` is missing, recreate it: `python -m venv .venv`, then install `requirements.txt`.
