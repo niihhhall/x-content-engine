@@ -57,9 +57,9 @@ def personal_handle() -> str | None:
     """The owner's X handle from X_HANDLE (environment or the local .env), lowercased.
 
     The .env file is parsed with python-dotenv, the same parser the engine uses,
-    so quotes and inline comments are handled. CI has no .env, so this check only
-    runs on the owner's machine, which is where a handle would be typed into a
-    file in the first place.
+    so quotes and inline comments are handled. In CI the value comes from the
+    `X_HANDLE` repository secret. Pull requests from forks get no secrets, so for
+    them the handle part of the check is skipped (the key checks still run).
     """
     value = os.environ.get("X_HANDLE")
     env_file = ROOT / ".env"

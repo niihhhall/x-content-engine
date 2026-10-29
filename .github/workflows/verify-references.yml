@@ -18,6 +18,9 @@ jobs:
       - name: Install requirements
         run: python -m pip install --quiet -r requirements.txt
       - name: Check no credentials are committed
+        env:
+          # repo secret, so the owner-handle check also runs in CI (not on forks)
+          X_HANDLE: ${{ secrets.X_HANDLE }}
         run: python scripts/check_no_secrets.py
       - name: Check SKILL.md frontmatter parses
         run: python scripts/check_frontmatter.py

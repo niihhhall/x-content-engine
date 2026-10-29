@@ -9,8 +9,9 @@ a public issue for it. You should get a reply within 7 days.
 ## What this project protects
 
 - **Secrets stay in `.env`.** It is gitignored. `.env.example` holds key names only.
-  `scripts/check_no_secrets.py` runs in CI and fails on a committed `.env`, on
-  common key shapes, and on the owner's X handle.
+  `scripts/check_no_secrets.py` runs locally and in CI and fails on a committed
+  `.env`, on common key shapes, and on the owner's X handle (CI reads it from the
+  `X_HANDLE` repository secret; pull requests from forks skip the handle part).
 - **Personal voice data stays local.** The voice profile, story bank and everything
   under `data/` are gitignored.
 - **Nothing is published without approval.** The publisher (planned) refuses any
