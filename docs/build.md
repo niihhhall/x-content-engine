@@ -53,7 +53,7 @@ SCHEDULE (Zernio), WEBSITE EXPORT, LOG AND METRICS.
 | v0.2.0: last30days skill, x-skills updates, README, VERSION, handle out of git | MARKEYE-142 | PR 3 merged 2026-10-29, CI green, CodeRabbit resolved |
 | fastfetch (`ff`) vendored with an engine wrapper and agent rule | MARKEYE-145 | PR 4 merged 2026-10-29: 13 wrapper tests, ff's 201 offline tests, live call DONE 4/4 in 2.9 s |
 | Project Python in `.venv` (no package clashes with other projects) | none | `pip check` clean; 45 tests, ff self-tests, live ff call and Neon counts pass inside `.venv` |
-| Fact check gate, brief enrichment and article reader on fastfetch | MARKEYE-146 | PR 6: 17 tests; live run on the real web and Neon, rolled back: article stored, 4 citations, gate held with no judge and passed with a demo judge (likely, 9 sources) |
+| Fact check gate, brief enrichment and article reader on fastfetch | MARKEYE-146 | PR 6 (CI, CodeRabbit, Alex 5/5 and Macroscope all pass): 25 tests; live run on the real web and Neon, rolled back: article stored, 4 citations, gate held with no judge and passed with a demo judge (likely, 9 sources) |
 | Voice profile draft | MARKEYE-109 | `.kiro/steering/voice-profile.md` and `voice_profiles` v1 in Neon (not active) |
 
 ## 4. Now (in progress)
@@ -124,7 +124,7 @@ SCHEDULE (Zernio), WEBSITE EXPORT, LOG AND METRICS.
 | `scripts/check_text_encoding.py` | Every Python text read and write names its encoding (Windows safe); vendored code skipped | local and CI |
 | `tests/test_config.py` (3 tests), `tests/test_vendored.py` (7 tests) | Handle comes from `X_HANDLE`, not a committed file; vendored path list; handle guard (quoted .env values, staged-only copies); bare `path.open()` caught | local and CI |
 | `tests/test_fastfetch.py` (13 tests) | fastfetch wrapper builds the right arguments, parses DONE and SHORT, rejects bad URLs and output, handles timeouts, raises on ff error objects, reads `get` results, leaves the budget to ff | local and CI |
-| `tests/test_pipeline_ff.py` (17 tests) | Fact check gate with fastfetch's real decide maths: no judge holds without searching, agreeing sources pass, disagreement holds, personal facts need a story-bank entry; enrichment; article reader; run logging | local and CI |
+| `tests/test_pipeline_ff.py` (25 tests) | Fact check gate with fastfetch's real decide maths: no judge holds without searching, agreeing sources pass, disagreement holds, personal facts need a story-bank entry; enrichment; article reader; run logging | local and CI |
 | `python vendor/fastfetch/ff.py test` | fastfetch's own 201 offline tests | local |
 | `scripts/check_actor_inputs.py` | Every Apify input key exists in the actor schema | local only (needs network) |
 | Live idempotency run | Re-running `jobs/scrape_me.py` and `jobs/build_voice.py` changes no row counts | done once in Phase 1 |
