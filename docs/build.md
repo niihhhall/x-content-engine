@@ -5,7 +5,7 @@ what comes next. Read it at the start of every session. Update it after every
 finished piece of work (rules in `.kiro/steering/build-tracking.md`).
 
 - Last updated: 2026-10-29
-- Current milestone: **M1 Voice** (code done, waiting on Nihal's approval). Version 0.2.0 is on `main`.
+- Current milestone: **M1 Voice** (code done, waiting on Nihal's approval). Version 0.3.0 is on `main`.
 - Next milestone to build: **M2 First source (YouTube to drafts)**
 - Linear project: [X Content Engine](https://linear.app/markeye/project/x-content-engine-c8d25f5205f4) (team Markeye, issues MARKEYE-103 to MARKEYE-141)
 - Repo: https://github.com/niihhhall/x-content-engine (private). Default branch `main`, work branch `x-content-updater`.
@@ -51,7 +51,7 @@ SCHEDULE (Zernio), WEBSITE EXPORT, LOG AND METRICS.
 | Phase 1 review fixes (classifier, timeout, stuck runs, renames) | MARKEYE-108 | 16 tests pass |
 | No-dash rule, build tracking files, tests in CI | MARKEYE-112, MARKEYE-113, MARKEYE-137 | PR 2 merged 2026-10-29, CI green |
 | v0.2.0: last30days skill, x-skills updates, README, VERSION, handle out of git | MARKEYE-142 | PR 3 merged 2026-10-29, CI green, CodeRabbit resolved |
-| fastfetch (`ff`) vendored with an engine wrapper and agent rule | MARKEYE-145 | PR 4: 8 wrapper tests, ff's 201 offline tests, live call DONE 4/4 in 2.9 s |
+| fastfetch (`ff`) vendored with an engine wrapper and agent rule | MARKEYE-145 | PR 4 merged 2026-10-29: 13 wrapper tests, ff's 201 offline tests, live call DONE 4/4 in 2.9 s |
 | Voice profile draft | MARKEYE-109 | `.kiro/steering/voice-profile.md` and `voice_profiles` v1 in Neon (not active) |
 
 ## 4. Now (in progress)
