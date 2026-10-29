@@ -15,7 +15,7 @@ from pathlib import Path
 sys.path.insert(0, str(Path(__file__).resolve().parents[1] / "src"))
 
 from engine.apify_client import ApifyClient  # noqa: E402
-from engine.config import load_settings  # noqa: E402
+from engine.config import my_handle  # noqa: E402
 from engine.db import connect  # noqa: E402
 from engine.sources.x_apify import latest_raw, load_raw, run_scrape  # noqa: E402
 from engine.sources.x_load import export_following, load_following, load_my_tweets  # noqa: E402
@@ -31,7 +31,8 @@ def main() -> int:
     ap.add_argument("--from-raw", action="store_true", help="reload the newest raw files instead of scraping")
     args = ap.parse_args()
 
-    handle = load_settings()["me"]["handle"]
+    # the handle is only needed for a paid scrape, so --from-raw works without X_HANDLE
+    handle = None if args.from_raw else my_handle()
     client = ApifyClient(timeout=120)
     with connect() as conn:
         if args.from_raw:

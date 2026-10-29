@@ -20,16 +20,16 @@ def test_plain_hyphens_and_double_hyphens_pass():
 def test_read_text_any_suffix_binary_and_bad_encoding(tmp_path):
     html = tmp_path / "page.html"
     html.write_text("<p>a \u2014 b</p>", encoding="utf-8")
-    assert check.find_dashes(check.read_text(html)) == [(1, 6, "em dash")]
+    assert check.find_dashes(check.read_utf8(html)) == [(1, 6, "em dash")]
 
     binary = tmp_path / "blob.bin"
     binary.write_bytes(b"\x89PNG\0\0data")
-    assert check.read_text(binary) is None
+    assert check.read_utf8(binary) is None
 
     latin = tmp_path / "notes.txt"
     latin.write_bytes("caf\u00e9".encode("latin-1"))
     try:
-        check.read_text(latin)
+        check.read_utf8(latin)
     except UnicodeDecodeError:
         pass
     else:

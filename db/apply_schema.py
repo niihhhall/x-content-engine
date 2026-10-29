@@ -1,24 +1,17 @@
 """Apply db/schema.sql to the database in DATABASE_URL (.env). Safe to re-run."""
-import os
-import re
+import sys
 from pathlib import Path
 
-import psycopg
-
 ROOT = Path(__file__).resolve().parent.parent
+sys.path.insert(0, str(ROOT / "src"))
 
+import psycopg  # noqa: E402
 
-def database_url() -> str:
-    if os.environ.get("DATABASE_URL"):
-        return os.environ["DATABASE_URL"]
-    match = re.search(r"^DATABASE_URL=(.+)$", (ROOT / ".env").read_text(), re.M)
-    if not match:
-        raise SystemExit("DATABASE_URL not set in environment or .env")
-    return match.group(1).strip()
+from engine.db import database_url  # noqa: E402
 
 
 def main() -> None:
-    sql = (ROOT / "db" / "schema.sql").read_text()
+    sql = (ROOT / "db" / "schema.sql").read_text(encoding="utf-8")
     with psycopg.connect(database_url(), autocommit=True) as conn:
         conn.execute(sql)
         tables = conn.execute(

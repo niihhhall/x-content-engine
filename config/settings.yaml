@@ -2,7 +2,7 @@
 # "TBD" values are still open questions (docs/PRD.md section 18).
 
 me:
-  handle: _niihhhall
+  handle: ""               # leave empty; set X_HANDLE in .env so the handle is never committed
   timezone: Asia/Kolkata   # New Delhi, IST (UTC+5:30)
   language: en
 

@@ -4,7 +4,9 @@
 Nihal's rule (.kiro/steering/no-dashes.md): this project never writes U+2014
 (em dash) or U+2013 (en dash), in docs, skills, code, config or anything else.
 This scans what git would commit: tracked files and untracked files that are
-not ignored (working tree), plus the staged version of every staged file. Gitignored private files (voice profile, story bank, data/) are
+not ignored (working tree), plus the staged version of every staged file.
+Vendored upstream copies listed in VENDORED.md are skipped: they stay
+byte-identical to upstream, and no draft text comes from them. Gitignored private files (voice profile, story bank, data/) are
 not scanned.
 
 Usage: python scripts/check_no_dashes.py
@@ -15,6 +17,9 @@ from __future__ import annotations
 import subprocess
 import sys
 from pathlib import Path
+
+sys.path.insert(0, str(Path(__file__).resolve().parent))
+from _vendored import is_vendored  # noqa: E402
 
 ROOT = Path(__file__).resolve().parents[1]
 
@@ -31,7 +36,7 @@ def candidate_files() -> list[str]:
         ["git", "ls-files", "-z", "--cached", "--others", "--exclude-standard"],
         cwd=ROOT, capture_output=True, text=True, check=True,
     ).stdout
-    return sorted({p for p in out.split("\0") if p})
+    return sorted({p for p in out.split("\0") if p and not is_vendored(p)})
 
 
 def find_dashes(text: str) -> list[tuple[int, int, str]]:
@@ -50,7 +55,7 @@ def staged_files() -> list[str]:
         ["git", "diff", "--cached", "--name-only", "-z", "--diff-filter=ACMR"],
         cwd=ROOT, capture_output=True, text=True, check=True,
     ).stdout
-    return sorted({p for p in out.split("\0") if p})
+    return sorted({p for p in out.split("\0") if p and not is_vendored(p)})
 
 
 def staged_bytes(rel: str) -> bytes:
@@ -66,7 +71,7 @@ def decode(data: bytes) -> str | None:
     return data.decode("utf-8")
 
 
-def read_text(path: Path) -> str | None:
+def read_utf8(path: Path) -> str | None:
     """The file as UTF-8 text, or None if it is binary. Raises on a text file that is not UTF-8."""
     return decode(path.read_bytes())
 
