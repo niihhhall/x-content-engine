@@ -7,7 +7,8 @@ This project has its own Python in `.venv` (gitignored). Its packages come from
 ## Rules
 
 - Run every Python command for this project with `.venv\Scripts\python` (Windows), or
-  activate it first: `.venv\Scripts\activate`. On macOS/Linux use `.venv/bin/python`.
+  activate it first in PowerShell: `.\.venv\Scripts\Activate.ps1`. On macOS/Linux use
+  `.venv/bin/python` or `source .venv/bin/activate`.
 - Install packages only into `.venv`: `.venv\Scripts\python -m pip install -r requirements.txt`.
   Never run a bare `pip install` or `python -m pip install` with the shared Python.
 - Tests on Windows (PowerShell): `$env:PYTHONPATH="src"; .venv\Scripts\python -m pytest -q tests -p no:asyncio`.
