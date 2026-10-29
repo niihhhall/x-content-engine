@@ -19,7 +19,7 @@ is the `x-humanizer --mode audit` workflow: detection only, no rewrite.
 ## Output
 
 - **Pass / Fail** header
-- **Blockers** (must fix before publishing): em dashes over the cap, tweets at
+- **Blockers** (must fix before publishing): any em dash or en dash, tweets at
   3+ AI markers, reveal bridges, links in tweet 1, over-length tweets
 - **Warnings** (ship-risky): staccato stacks, sincerity markers, missing
   referenced numbers, generic close
@@ -33,8 +33,8 @@ is the `x-humanizer --mode audit` workflow: detection only, no rewrite.
 
 ### Blockers (auto-fail)
 
-1. More than one em dash in a tweet; en dash between clauses; double dash. A
-   single em dash in a tweet that needs it is not a blocker.
+1. Any em dash or en dash in any tweet (zero allowed, Nihal's rule); a double
+   dash between clauses.
 2. A single tweet over 280 chars on a standard account (count emoji as 2 chars).
    On Premium, flag only if over 25,000.
 3. External link in tweet 1 of a thread, or in a single tweet meant to reach.
@@ -66,7 +66,7 @@ is the `x-humanizer --mode audit` workflow: detection only, no rewrite.
     passes).
 14a. Hedging stack ("perhaps", "it seems") or a framed confession ("ngl this
     hurt: ..."). A flat dated fact is fine.
-14b. Over-scrubbed (only when auditing a humanizer rewrite with the original in hand to compare against; a fresh draft that never had an em dash or a triad is not over-scrubbed): uniformly flat tone, lowercase register capitalised, no
+14b. Over-scrubbed (only when auditing a humanizer rewrite with the original in hand to compare against; a fresh draft that never had a triad is not over-scrubbed): uniformly flat tone, lowercase register capitalised, no
     reaction or opinion anywhere.
 15. Thread tweet 1 closes its own loop (no reason to expand).
 16. The best item or beat is buried at the end of a teaching thread.

@@ -66,8 +66,8 @@ tweet. The PRD target is 4-10 tweets per thread.
 6. **Write the closer.** The last tweet earns the repost and the follow. End on
    the most quotable line, then one clear ask (bookmark, follow, or "reply with
    yours"), not both.
-7. **Humanizer pass** on every tweet. Scrub 2026 AI vocab by density, cap em
-   dashes (at most one per tweet, never swap one for a period), break stacked
+7. **Humanizer pass** on every tweet. Scrub 2026 AI vocab by density, remove
+   every em dash and en dash (zero allowed, never swap one for a period), break stacked
    triads and reveal bridges. Let tweet length vary only as the material
    varies: never insert a 3-word punch tweet for rhythm, never alternate
    long/short, and touch rhythm only if the whole thread reads machine-flat.
@@ -104,7 +104,7 @@ skill-specific rules:
 - Over-promising in tweet 1 and under-delivering in the body.
 - Vague how-to steps ("be consistent", "add value") in an X10 teardown.
 - Padding to hit a round number of tweets.
-- Em dashes above the cap (more than one in a tweet), AI vocab clusters, ALL CAPS openers.
+- Any em dash or en dash, AI vocab clusters, ALL CAPS openers.
 - "The result?" reveals, "No X. No Y. Just Z." staccato stacks, one-word tweets for drama.
 - Announced candor ("Let me be honest", "not gonna lie") with no dated fact behind it.
 - Engagement-bait closers ("RT if this helped").

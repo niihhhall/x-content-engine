@@ -9,8 +9,8 @@ Rewrites any tweet or thread to remove the AI tells that human readers notice,
 and audits a finished draft against the 2026 X ranking checklist. Based on
 Wikipedia's "Signs of AI writing" taxonomy, the 2025-2026 stylometry
 literature, and our own length-controlled X corpus (n=445). **V3 (2026-09):**
-recalibrated on 2026 evidence. Vocabulary is scored by density, em dashes are
-capped instead of banned, forced rhythm is now a tell instead of a fix, and
+recalibrated on 2026 evidence. Vocabulary is scored by density, em dashes and
+en dashes are banned (Nihal's rule, see `../../steering/no-dashes.md`), forced rhythm is now a tell instead of a fix, and
 there is an over-correction guard.
 
 **What this skill does not do:** it does not make text "pass" GPTZero,
@@ -40,9 +40,10 @@ platform or vendor dataset; [weak] = one study or expert-panel report.
 - **Em dash is no longer a tell; the density is.** GPT-5.4 emits 1.43 per
   1,000 words, below the 3.23 human baseline [strong]. On X specifically em
   dashes are rare in top tweets (11%) and those tweets earn 0.52x the median
-  [strong: corpus], so the cap here is tight: **at most one per tweet**, and
-  none in a tweet that does not need one. Replace the excess with a comma, a
-  colon, `..`, or a rewrite. Never a period (a split dash stacks fragments).
+  [strong: corpus]. This project goes further: **zero em dashes and zero en
+  dashes**, by Nihal's rule. Replace every one with a comma, a colon, `..`
+  (only if the voice profile shows it), or a rewrite. Never a period (a split
+  dash stacks fragments).
 - **Forced burstiness is the #1 2026 tell, not the fix.** Mechanical
   long/short alternation is a learnable humanizer fingerprint [weak], and on X
   the rhythm rule flips with length: **uniform rhythm wins on short posts**
@@ -122,8 +123,8 @@ parallelism, a sincerity marker, or forensic leakage.
 
 - **Forensic** (always on): real model leakage no human types. AI tool markers
   (oaicite, contentReference, turn0search0), knowledge-cutoff disclaimers ("As
-  of my last update"), template blanks ([Your Name]), and em dashes above the
-  cap (more than one in a tweet).
+  of my last update"), template blanks ([Your Name]), and every em dash or en
+  dash (zero allowed).
 - **Strict** (default on): what readers react to. The durable 2026 vocabulary
   set scored by density (significant, crucial, notably, particularly,
   comprehensive, insights, robust, leverage, foster, landscape, nuanced,
@@ -240,8 +241,8 @@ skill-specific rules (V3):
 - Never introduce sincerity markers, hedges, or confessional frames. If the
   draft needs a vulnerable beat, ask for a dated fact and state it flat.
 - Keep the user's voice quirks (lowercase starts or `..` soft pauses if the
-  voice profile shows them, one em dash in a tweet that needs it, one natural
-  triad).
+  voice profile shows them, one natural triad). Never keep an em dash or en
+  dash, even if the author typed it.
 - Never promise detector results. If the user asks "will this pass GPTZero,"
   answer honestly: nobody can promise that, and the score on a 280-char tweet
   is noise.
@@ -267,7 +268,7 @@ See `references/examples.md` for worked before/after rewrites.
 ## Files
 
 - `SKILL.md` - this file (rewrite scrubber + audit-mode entry)
-- `references/scrub-rules.md` - V3 regex patterns by tier, density scoring, em dash cap, rhythm rules, forbidden insertions
+- `references/scrub-rules.md` - V3 regex patterns by tier, density scoring, dash ban, rhythm rules, forbidden insertions
 - `references/examples.md` - worked before/after rewrites for tweets and threads
 - `references/audit-checklist.md` - the pre-publish checklist with thresholds
 - `sub-skills/post-audit.md` - pre-publish audit workflow (detection-only, no rewrite)

@@ -130,7 +130,7 @@ tweet is a new post on your own timeline with the original embedded.
 ## Pre-publish checklist
 
 - [ ] First tweet stops the scroll on its own (no fold to lean on).
-- [ ] At most one em dash (`—`) per tweet (never swap one for a period); no en dashes (`–`) between clauses or double dashes (`--`).
+- [ ] No em dash (U+2014) and no en dash (U+2013) anywhere (never swap one for a period); no double dashes (`--`).
 - [ ] No AI vocabulary cluster (3+ markers in one tweet: leverage, fundamentally, significant, etc.).
 - [ ] At least one odd-precision number with a named referent where the claim allows it.
 - [ ] No external link in tweet 1 (move it to a reply or tweet 2+).

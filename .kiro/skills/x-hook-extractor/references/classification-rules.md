@@ -58,7 +58,7 @@ Infer what the original optimized for from its shape and its visible metrics:
 ## Step 6: source audit
 
 Flag, do not copy:
-- more than one em dash in a tweet; en dashes between clauses; double dashes
+- any em dash or en dash (drafts carry zero); double dashes between clauses
 - an AI vocab cluster (3+ markers in one tweet: leverage, fundamentally, significant, etc.)
 - 2+ hashtags or mid-sentence hashtags
 - an external link in tweet 1

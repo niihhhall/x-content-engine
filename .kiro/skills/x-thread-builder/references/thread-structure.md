@@ -47,8 +47,9 @@ Never stack all three asks. Never end on "that's it" or "hope this helps".
 ## Per-tweet scrub (apply to every tweet)
 
 - [ ] Under 280 chars on a standard account (emoji = 2 chars each).
-- [ ] At most one em dash per tweet (replace the excess with a comma or
-      colon, or `..` if the voice profile uses it; never a period). No en dashes between clauses, no double dashes.
+- [ ] No em dash and no en dash in any tweet. A dash between clauses becomes a
+      comma or colon, or `..` if the voice profile uses it, never a period. A
+      range uses "to" or a plain hyphen ("5 to 10", "5-10"). No double dashes.
 - [ ] No cluster of 2026 AI vocab (3+ markers in one tweet = rewrite it; one
       is fine): significant, crucial, notably, comprehensive, insights,
       robust, leverage, foster, landscape, nuanced, streamline, elevate,

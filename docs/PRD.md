@@ -57,7 +57,7 @@ A system that finds content on four platforms and turns it into **X posts and X 
 | Digg | Front page and configured categories | Headline, rank, outbound link, then the full article text | Scrapling (`DynamicFetcher` or `StealthyFetcher`, since Digg renders with JavaScript) | Firecrawl, Jina Reader |
 | News URL | A link Nihal provides | Clean article text, title, author, date | Scrapling | Firecrawl, Jina Reader |
 | Competitors on X | Approved competitor handles, ranked by engagement | Tweet text, type, metrics | Apify | Agent Reach (twitter-cli) |
-| Nihal's X history | Full timeline, once | All tweets, metrics, profile | Apify | — |
+| Nihal's X history | Full timeline, once | All tweets, metrics, profile | Apify | None |
 
 Rules:
 - Every source module returns the same `SourceItem` shape (see `db/schema.sql`, table `source_items`).

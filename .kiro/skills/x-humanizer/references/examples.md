@@ -1,17 +1,18 @@
 # Worked Humanizer Examples
 
-## Example 1 - Single tweet, AI vocab + em dash
+## Example 1 - Single tweet, AI vocab + a dash
 
 **Before:**
 > In today's fast-paced world, founders must leverage AI tools to fundamentally
-> streamline their workflow — it's a game-changer.
+> streamline their workflow [EM DASH] it's a game-changer.
+
+(`[EM DASH]` stands for the U+2014 character, which this project never writes.)
 
 Tells: the tweet scores 4 markers ("in today's fast-paced world", leverage,
 fundamentally, streamline) plus "game-changer", so the whole tweet is
 rewritten rather than word-swapped; zero specifics; no first line that lands
-alone. The single em dash was under the cap (one per tweet) and was not a tell
-on its own; it went only because the sentence around it was rewritten. It was
-not replaced with a period.
+alone. The em dash is a forensic hit (zero allowed) and goes no matter what.
+It was not replaced with a period.
 
 **After:**
 > Most founders use AI to write faster.
