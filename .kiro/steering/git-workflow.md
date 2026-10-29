@@ -22,6 +22,15 @@ Repo: https://github.com/niihhhall/x-content-engine (private). Default branch `m
    - breaking changes, especially to `db/schema.sql` and config keys
 
    Post the review as a PR comment.
+   **Review bots.** Every code PR is also reviewed by three bots. Wait for all of them, read
+   every finding, fix the valid ones (or reply with the reason), push, and wait for their
+   next round:
+   - **CodeRabbit** (`coderabbitai`): reviews automatically.
+   - **Alex** (`alexreview-ai`): reviews automatically. If it fails, comment `/alex` to retry.
+   - **Macroscope** (`macroscopeapp`): if it has not posted about 5 minutes after the PR opens
+     or after a push, comment `@macroscope-app please review this PR.`
+   Findings inside vendored code (`VENDORED.md`) are not edited here: reply, and add them
+   to `docs/upstream-issues.md`.
 5. **CI must be green** before telling Nihal the PR is ready. Check it with `gh pr checks <n>`. If CI fails, fix it on the same branch.
 6. **Before every commit:**
    - Run the local checks: `scripts/check_frontmatter.py`, `scripts/check_markdown_references.py`, `scripts/check_no_secrets.py`, `scripts/check_no_dashes.py`, `scripts/check_text_encoding.py`, and `pytest` (with `PYTHONPATH=src`). CI runs all six.
