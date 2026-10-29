@@ -1,6 +1,6 @@
 # PRD: X Content Engine
 
-Owner: Nihal (X: [@_niihhhall](https://x.com/_niihhhall))
+Owner: Nihal (X handle kept in `.env` as `X_HANDLE`, never committed)
 Status: Draft v1, decisions from the planning chat
 Base: re-engineered from [sergebulaev/x-skills](https://github.com/sergebulaev/x-skills) (MIT)
 
@@ -63,7 +63,7 @@ Rules:
 - Every source module returns the same `SourceItem` shape (see `db/schema.sql`, table `source_items`).
 - Already-used items are skipped (deduplicated by URL or external id).
 - Each source has an ordered backend list in `config/settings.yaml`. Switching backends is a config change, not a code change.
-- Agent Reach logins (X and Reddit cookies) use **spare accounts**, never @_niihhhall.
+- Agent Reach logins (X and Reddit cookies) use **spare accounts**, never the owner's main X account.
 
 ## 5. Pipeline
 
@@ -88,7 +88,7 @@ FIND → FETCH → BRIEF → PICK FORMAT → WRITE → VOICE CHECK → SLACK APP
 ## 6. Voice engine
 
 ### 6.1 Voice corpus
-- Apify scrapes **all** of @_niihhhall's tweets once and stores them in `tweets`.
+- Apify scrapes **all** of the owner's tweets once and stores them in `tweets`.
 - **Default examples:** original posts and threads, with retweets excluded. Replies are kept but weighted lower. Better-performing tweets are weighted higher, measured as engagement relative to follower count.
 - Each example gets an embedding, stored in `voice_corpus` with pgvector.
 - **At write time:** the 3 to 5 most similar examples are pulled into the prompt as live examples.
@@ -294,7 +294,7 @@ Pricing is not verified here. Check current Apify, Zernio and X, and LLM pricing
 | Phase | Deliverable | Done when |
 |---|---|---|
 | 0. Setup | Accounts, keys, Neon schema, project layout, x-skills cleanup | `schema.sql` applied, config loads, unused files removed |
-| 1. Voice | Apify scrape of @_niihhhall, corpus, embeddings, voice profile | All tweets in `tweets`. Voice profile generated and approved by Nihal. |
+| 1. Voice | Apify scrape of the owner's account, corpus, embeddings, voice profile | All tweets in `tweets`. Voice profile generated and approved by Nihal. |
 | 2. First source | YouTube to tweet, thread and article | Nihal rates 3 sample drafts as "sounds like me" |
 | 3. Slack and Zernio | Approval queue, edit capture, scheduled publishing, alerts | One approved post published through Zernio. Unapproved drafts can't be published. |
 | 4. More sources | Digg and news, Reddit pain points, competitors with the similarity guard | Each source produces briefs. Competitor drafts pass the similarity guard. |

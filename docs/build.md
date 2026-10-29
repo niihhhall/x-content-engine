@@ -15,7 +15,7 @@ finished piece of work (rules in `.kiro/steering/build-tracking.md`).
 
 A system that finds content on YouTube, Reddit, Digg and news sites, and on
 competitor X accounts, and turns it into **X posts, X threads and X Articles
-in Nihal's own voice** (@_niihhhall). Only X: LinkedIn and other platforms are
+in Nihal's own voice**. Only X: LinkedIn and other platforms are
 out of scope.
 
 - Daily target: 5 posts (3 single tweets, 2 threads) and 1 article, English only.
@@ -58,6 +58,7 @@ SCHEDULE (Zernio), WEBSITE EXPORT, LOG AND METRICS.
 | No en dash or em dash rule in steering, skills, references and CI | MARKEYE-112 | In review, [PR 2](https://github.com/niihhhall/x-content-engine/pull/2) |
 | Build tracking files: this file, `docs/code-map.md`, steering rule | MARKEYE-113 | In review, [PR 2](https://github.com/niihhhall/x-content-engine/pull/2) |
 | Run unit tests and the no-dash check in CI | MARKEYE-137 | In review, [PR 2](https://github.com/niihhhall/x-content-engine/pull/2) |
+| Open source readiness v0.2.0: last30days skill, x-skills updates, README, VERSION, CHANGELOG, handle out of git | MARKEYE-142 | In review, PR 3 (branch `x-content-updater-oss`, merge after PR 2) |
 | Voice profile approval (8 questions) | MARKEYE-109 | Waiting on Nihal |
 
 ## 5. Left, in build order
@@ -115,10 +116,12 @@ SCHEDULE (Zernio), WEBSITE EXPORT, LOG AND METRICS.
 | `tests/test_classify.py` (11 tests) | Tweet kinds: post, thread, reply, quote, retweet, article; self-thread walk; account key; helpers | local and CI |
 | `tests/test_corpus.py` (5 tests) | Corpus selection, engagement weights, mention and media link stripping | local and CI |
 | `tests/test_no_dashes.py` (6 tests) | The dash check finds both characters in any text file type, passes plain hyphens, skips binary files, fails on non-UTF-8 text, scans end to end through `main()`, and catches a dash that is only in the staged version | local and CI |
-| `scripts/check_no_secrets.py` | No `.env` or key pattern would be committed; private voice files not tracked | local and CI |
-| `scripts/check_frontmatter.py` | All 5 skills parse | local and CI |
+| `scripts/check_no_secrets.py` | No `.env`, key pattern or owner's X handle would be committed; private voice files not tracked | local and CI |
+| `scripts/check_frontmatter.py` | All 6 skills parse | local and CI |
 | `scripts/check_markdown_references.py` | Every backticked `.md` path resolves | local and CI |
 | `scripts/check_no_dashes.py` | No em dash or en dash in any committable text file or staged version (every suffix; binary skipped with a log line; unreadable text fails). Proved once against real git with a staged probe file. | local and CI |
+| `scripts/check_text_encoding.py` | Every Python text read and write names its encoding (Windows safe); vendored code skipped | local and CI |
+| `tests/test_config.py` (3 tests), `tests/test_vendored.py` (4 tests) | Handle comes from `X_HANDLE`, not a committed file; vendored path list; handle guard | local and CI |
 | `scripts/check_actor_inputs.py` | Every Apify input key exists in the actor schema | local only (needs network) |
 | Live idempotency run | Re-running `jobs/scrape_me.py` and `jobs/build_voice.py` changes no row counts | done once in Phase 1 |
 | Live keys check | `DATABASE_URL` connects; `APIFY_TOKEN` returns 200 (FREE plan) | done 2026-10-29 |
@@ -147,6 +150,8 @@ SCHEDULE (Zernio), WEBSITE EXPORT, LOG AND METRICS.
 
 ## 8. What we should add (not in the PRD yet)
 
+- Use `last30days` as a research source for briefs (MARKEYE-143).
+- Before the repo goes public: remove the handle and owner name from old commits, or publish from a fresh history (MARKEYE-144).
 - A dry-run mode for every job (writes nothing, posts nothing) for safe tests.
 - A health command that checks every key and backend in one run.
 - Error tracking (for example Sentry) once the jobs run unattended.
@@ -157,7 +162,8 @@ SCHEDULE (Zernio), WEBSITE EXPORT, LOG AND METRICS.
 - Neon: 1 `me` account, 28 following accounts, 317 tweets (post 87, quote 11, reply 201, retweet 18), 232 corpus rows, 1 voice profile (not active), 6 scrape runs.
 - Newest scraped tweet: 2026-10-07. Followers at scrape time: 47.
 - Apify spend so far: $0.1458. Apify plan: FREE.
-- `.env` holds `DATABASE_URL` and `APIFY_TOKEN` only.
+- Version: 0.2.0 (`VERSION`, `CHANGELOG.md`).
+- `.env` holds `X_HANDLE`, `DATABASE_URL` and `APIFY_TOKEN`.
 
 ## 10. Code we can reuse from Nihal's other repos
 

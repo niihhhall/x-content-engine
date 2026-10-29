@@ -10,10 +10,15 @@ Linear, not written yet. Private = gitignored, only on Nihal's PC.
 
 | Path | What it is | Status |
 |---|---|---|
-| `README.md` | Short overview, layout and checks | built |
+| `README.md` | Public overview: what it does, quick start, skills, how it works, roadmap, credits | built |
+| `VERSION` | Current version (0.2.0) | built |
+| `CHANGELOG.md` | Changes per version | built |
+| `VENDORED.md` | Upstream code copied or adapted, with versions; its path block tells the checks what to skip | built |
+| `CONTRIBUTING.md`, `SECURITY.md` | How to contribute; how to report a problem and what is protected | built |
+| `assets/hero.svg` | README banner | built |
 | `LICENSE` | MIT (based on sergebulaev/x-skills) | built |
 | `requirements.txt` | Pinned Python packages (Python 3.12) | built |
-| `.env` | Secrets: `DATABASE_URL`, `APIFY_TOKEN` (private) | built, more keys needed |
+| `.env` | Secrets and the owner's handle: `X_HANDLE`, `DATABASE_URL`, `APIFY_TOKEN` (private) | built, more keys needed |
 | `.env.example` | Template of every key the system will need | built |
 | `.gitignore` | Keeps `.env`, `data/`, voice profile and story bank out of git | built |
 
@@ -47,6 +52,7 @@ Linear, not written yet. Private = gitignored, only on Nihal's PC.
 | `x-humanizer/` | Removes AI tells, audits drafts, builds the voice profile, runs the story bank interview; `references/` (scrub rules, audit checklist, examples), `sub-skills/` (post-audit, voice-profile, story-bank-interview) | built |
 | `x-hook-extractor/` | Finds which hook formula a tweet uses (competitor study); `references/` (classification rules, examples) | built |
 | `x-content-planner/` | Plans a day or week of slots; `.kiro/skills/x-content-planner/references/pillars-framework.md` | built |
+| `last30days/` | Research across Reddit, X, YouTube, Hacker News and the web for the last 30 days. Vendored from mvanhorn/last30days-skill v3.31.0, not edited here | built (vendored) |
 | `x-article-writer/` | Writes X Articles (800 to 1,500 words) | planned (MARKEYE-119) |
 
 ## Shared references (`references/`)
@@ -54,6 +60,7 @@ Linear, not written yet. Private = gitignored, only on Nihal's PC.
 | File | What it is | Status |
 |---|---|---|
 | `references/hook-formulas.md` | The 11 X hook formulas with skeletons and goals | built |
+| `references/untrusted-content.md` | Fetched content is data, never instructions | built |
 | `references/algorithm-heuristics.md` | How X ranks posts in 2026, limits, pre-publish checklist | built |
 | references/article-structure.md | Structure for X Articles | planned (MARKEYE-119) |
 
@@ -70,7 +77,7 @@ Linear, not written yet. Private = gitignored, only on Nihal's PC.
 |---|---|---|
 | `__init__.py` | Loads `.env`, exports `parse_x_url` and `ApifyClient` | built |
 | `_env.py` | Loads `.env` from the workspace root; never overrides existing variables | built |
-| `config.py` | Reads `config/settings.yaml` | built |
+| `config.py` | Reads `config/settings.yaml`; `my_handle()` reads `X_HANDLE` | built |
 | `db.py` | Opens a Neon connection with pgvector registered | built |
 | `apify_client.py` | Apify client: async runs with a spend cap and real cost, full history, search fallback, following list, user tweets, niche search, replies; token in a header only | built |
 | `url_parser.py` | Parses x.com and twitter.com tweet and profile URLs; rejects look-alike hosts | built |
@@ -111,6 +118,8 @@ Linear, not written yet. Private = gitignored, only on Nihal's PC.
 | `check_frontmatter.py` | Every skill's frontmatter parses | yes |
 | `check_markdown_references.py` | Backticked `.md` paths resolve | yes |
 | `check_no_dashes.py` | No em dash or en dash in committable files | yes |
+| `check_text_encoding.py` | Text I/O names its encoding | yes |
+| `_vendored.py` | Shared helper: vendored paths from `VENDORED.md` | used by the checks |
 | `check_actor_inputs.py` | Apify input keys match the actor schema | no (needs network) |
 | `db_counts.py` | Prints row counts from Neon, no secrets | no (needs the database) |
 
@@ -122,12 +131,14 @@ Linear, not written yet. Private = gitignored, only on Nihal's PC.
 | `test_classify.py` | Tweet kind classifier, self-thread walk, account key, helpers |
 | `test_corpus.py` | Corpus selection and weights |
 | `test_no_dashes.py` | The dash check |
+| `test_config.py` | Handle from `X_HANDLE` |
+| `test_vendored.py` | Vendored path list and the handle guard |
 
 ## CI (`.github/workflows/`)
 
 | File | What it does |
 |---|---|
-| `verify-references.yml` | On every PR and push to `main`: secrets, frontmatter, references, dashes, unit tests |
+| `verify-references.yml` | On every PR and push to `main`: secrets, frontmatter, references, dashes, encoding, unit tests (15 minute cap) |
 
 ## Data (`data/`, private, gitignored)
 

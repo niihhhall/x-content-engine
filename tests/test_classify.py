@@ -13,7 +13,7 @@ def item(tid, text="hello", *, conv=None, reply_to_user=None, reply_to=None, dis
         "isReply": reply_to_user is not None, "isRetweet": retweet, "isQuoteStatus": quote,
         "displayTextRange": [display_start, len(text)],
         "createdAt": "Wed Oct 07 10:12:55 +0000 2026",
-        "author": {"id": ME, "username": "_niihhhall", "followers": 47},
+        "author": {"id": ME, "username": "example_user", "followers": 47},
     }
     if reply_to_user:
         data.update(inReplyToUserId=reply_to_user, inReplyToId=reply_to)

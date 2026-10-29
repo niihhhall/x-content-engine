@@ -11,6 +11,7 @@ Usage: python scripts/check_no_secrets.py
 
 from __future__ import annotations
 
+import os
 import re
 import subprocess
 import sys
@@ -52,9 +53,25 @@ def candidate_files() -> list[str]:
     return sorted({p for p in out.split("\0") if p})
 
 
+def personal_handle() -> str | None:
+    """The owner's X handle from X_HANDLE (environment or the local .env), lowercased.
+
+    CI has no .env, so this check only runs on the owner's machine, which is
+    where a handle would be typed into a file in the first place.
+    """
+    value = os.environ.get("X_HANDLE")
+    env_file = ROOT / ".env"
+    if not value and env_file.is_file():
+        match = re.search(r"^X_HANDLE=(.*)$", env_file.read_text(encoding="utf-8"), re.M)
+        value = match.group(1).split("#")[0] if match else None
+    value = (value or "").strip().lstrip("@").lower()
+    return value or None
+
+
 def main() -> int:
     problems: list[str] = []
     files = candidate_files()
+    handle = personal_handle()
 
     for rel in files:
         if FORBIDDEN_NAMES.search(rel) and not TEMPLATE_NAMES.search(rel):
@@ -74,6 +91,11 @@ def main() -> int:
             problems.append(
                 f"{rel}: marked `filled: yes` and not ignored. It holds personal "
                 f"material; keep it in .gitignore.")
+
+        if handle and re.search(rf"(?<![A-Za-z0-9_]){re.escape(handle)}(?![A-Za-z0-9_])",
+                                text, re.I):
+            problems.append(f"{rel}: contains your X handle (X_HANDLE). Keep it in .env only; "
+                            "the repo is meant to be public.")
 
         for label, pattern in SECRET_PATTERNS:
             match = pattern.search(text)

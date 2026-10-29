@@ -15,6 +15,9 @@ import re
 import sys
 from pathlib import Path
 
+sys.path.insert(0, str(Path(__file__).resolve().parent))
+from _vendored import is_vendored  # noqa: E402
+
 ROOT = Path(__file__).resolve().parents[1]
 SCAN = [ROOT / ".kiro" / "skills", ROOT / ".kiro" / "steering", ROOT / "references", ROOT / "docs"]
 REFERENCE = re.compile(r"`((?:\.\.?/)*[A-Za-z0-9_.\-]+(?:/[A-Za-z0-9_.\-]+)*\.md)(?:#[^`]*)?`")
@@ -24,7 +27,8 @@ def documents() -> list[Path]:
     found: list[Path] = []
     for folder in SCAN:
         if folder.is_dir():
-            found += sorted(folder.rglob("*.md"))
+            found += sorted(p for p in folder.rglob("*.md")
+                            if not is_vendored(p.relative_to(ROOT).as_posix()))
     return found
 
 
