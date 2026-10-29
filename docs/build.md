@@ -121,7 +121,7 @@ SCHEDULE (Zernio), WEBSITE EXPORT, LOG AND METRICS.
 | `scripts/check_no_dashes.py` | No em dash or en dash in any committable text file or staged version (every suffix; binary skipped with a log line; unreadable text fails). Proved once against real git with a staged probe file. | local and CI |
 | `scripts/check_text_encoding.py` | Every Python text read and write names its encoding (Windows safe); vendored code skipped | local and CI |
 | `tests/test_config.py` (3 tests), `tests/test_vendored.py` (7 tests) | Handle comes from `X_HANDLE`, not a committed file; vendored path list; handle guard (quoted .env values, staged-only copies); bare `path.open()` caught | local and CI |
-| `tests/test_fastfetch.py` (8 tests) | fastfetch wrapper builds the right arguments, parses DONE and SHORT, rejects bad URLs and output, handles timeouts | local and CI |
+| `tests/test_fastfetch.py` (13 tests) | fastfetch wrapper builds the right arguments, parses DONE and SHORT, rejects bad URLs and output, handles timeouts, raises on ff error objects, reads `get` results, leaves the budget to ff | local and CI |
 | `python vendor/fastfetch/ff.py test` | fastfetch's own 201 offline tests | local |
 | `scripts/check_actor_inputs.py` | Every Apify input key exists in the actor schema | local only (needs network) |
 | Live idempotency run | Re-running `jobs/scrape_me.py` and `jobs/build_voice.py` changes no row counts | done once in Phase 1 |

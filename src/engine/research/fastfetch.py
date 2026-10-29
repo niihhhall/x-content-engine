@@ -55,7 +55,8 @@ class FFResult:
 
     @classmethod
     def from_json(cls, data: dict) -> "FFResult":
-        pages = data.get("pages") or []
+        # `research` names the list "pages"; `get` names it "results"
+        pages = data.get("pages") or data.get("results") or []
         return cls(
             verdict=str(data.get("verdict") or ""),
             report=str(data.get("report") or ""),
@@ -82,14 +83,14 @@ def parse_output(stdout: str) -> dict:
     return data
 
 
-def run_ff(args: list[str], timeout: float = DEFAULT_TIMEOUT) -> dict:
-    """Run `ff <args>` and return its JSON object."""
+def _run_raw(args: list[str], timeout: float) -> subprocess.CompletedProcess:
+    """Run `ff <args>` with the shared guards. Raises FastfetchError if it cannot run."""
     load_env()
     if not FF_SCRIPT.is_file():
         raise FastfetchError(f"fastfetch is missing at {FF_SCRIPT}")
     env = dict(os.environ, PYTHONIOENCODING="utf-8")
     try:
-        proc = subprocess.run(
+        return subprocess.run(
             [sys.executable, str(FF_SCRIPT), *args],
             capture_output=True, text=True, encoding="utf-8", errors="replace",
             timeout=timeout, env=env, cwd=str(FF_SCRIPT.parent),
@@ -98,7 +99,19 @@ def run_ff(args: list[str], timeout: float = DEFAULT_TIMEOUT) -> dict:
         raise FastfetchError(f"ff {args[0]} timed out after {timeout}s") from exc
     except OSError as exc:
         raise FastfetchError(f"ff could not start: {type(exc).__name__}") from exc
-    return parse_output(proc.stdout)
+
+
+def run_ff(args: list[str], timeout: float = DEFAULT_TIMEOUT) -> dict:
+    """Run `ff <args>` and return its JSON object.
+
+    ff reports failures as `{"error": ...}` (often with exit 0). That is raised
+    as FastfetchError, so a failure never looks like an empty SHORT result.
+    """
+    proc = _run_raw(args, timeout)
+    data = parse_output(proc.stdout)
+    if data.get("error"):
+        raise FastfetchError(f"ff {args[0]} failed: {str(data['error'])[:200]}")
+    return data
 
 
 def _check_angles(angles: list[str]) -> list[str]:
@@ -126,12 +139,17 @@ def _options(*, pages: int | None, budget: float | None, deep: bool,
     return args
 
 
-def research(angles: list[str], *, pages: int = 20, budget: float = 3, deep: bool = False,
-             near: list[str] | None = None, max_chars: int | None = None,
+def research(angles: list[str], *, pages: int = 20, budget: float | None = None,
+             deep: bool = False, near: list[str] | None = None, max_chars: int | None = None,
              timeout: float = DEFAULT_TIMEOUT) -> FFResult:
-    """Search 1 to 5 plain-word angles of one question and read the useful pages."""
-    args = ["research", *_check_angles(angles),
-            *_options(pages=pages, budget=budget, deep=deep, near=near, max_chars=max_chars)]
+    """Search 1 to 5 plain-word angles of one question and read the useful pages.
+
+    `budget=None` lets ff pick its own time budget (3 s quick, 30 s with `deep`).
+    """
+    # options first, then "--", so an angle that starts with "-" stays an angle
+    args = ["research",
+            *_options(pages=pages, budget=budget, deep=deep, near=near, max_chars=max_chars),
+            "--", *_check_angles(angles)]
     return FFResult.from_json(run_ff(args, timeout))
 
 
@@ -145,10 +163,11 @@ def get(urls: list[str], *, topic: str | None = None, pages: int | None = None,
     bad = [u for u in clean if not u.lower().startswith(("http://", "https://"))]
     if bad:
         raise ValueError(f"not an http(s) URL: {bad[0][:80]}")
-    args = ["get", *clean]
+    args = ["get"]
     if topic:
         args += ["-q", topic]
     args += _options(pages=pages, budget=budget, deep=deep, near=near, max_chars=max_chars)
+    args += ["--", *clean]
     return FFResult.from_json(run_ff(args, timeout))
 
 
@@ -161,9 +180,8 @@ def decide(request: dict, *, learn: bool = True, timeout: float = 60) -> dict:
 
 
 def doctor(timeout: float = 60) -> str:
-    """ff's own install check, as plain text (no web calls)."""
-    load_env()
-    proc = subprocess.run([sys.executable, str(FF_SCRIPT), "doctor"], capture_output=True,
-                          text=True, encoding="utf-8", errors="replace", timeout=timeout,
-                          cwd=str(FF_SCRIPT.parent), env=dict(os.environ, PYTHONIOENCODING="utf-8"))
+    """ff's own install check, as plain text (no web calls). Raises if ff is not ready."""
+    proc = _run_raw(["doctor"], timeout)
+    if proc.returncode != 0:
+        raise FastfetchError(f"ff doctor reports a problem:\n{proc.stdout.strip()[-800:]}")
     return proc.stdout

@@ -11,7 +11,7 @@ Linear, not written yet. Private = gitignored, only on Nihal's PC.
 | Path | What it is | Status |
 |---|---|---|
 | `README.md` | Public overview: what it does, quick start, skills, how it works, roadmap, credits | built |
-| `VERSION` | Current version (0.2.0) | built |
+| `VERSION` | Current version (0.3.0) | built |
 | `CHANGELOG.md` | Changes per version | built |
 | `VENDORED.md` | Upstream code copied or adapted, with versions; its path block tells the checks what to skip | built |
 | `CONTRIBUTING.md`, `SECURITY.md` | How to contribute; how to report a problem and what is protected | built |
@@ -29,6 +29,7 @@ Linear, not written yet. Private = gitignored, only on Nihal's PC.
 | `docs/PRD.md` | Full spec: goal, sources, pipeline, voice, Slack, Zernio, data model, phases, open questions | built |
 | `docs/build.md` | What is built, now, left, future, tests, decisions waiting on Nihal | built |
 | `docs/code-map.md` | This file | built |
+| `docs/upstream-issues.md` | Bugs found in vendored code, to fix upstream | built |
 | `config/settings.yaml` | Non-secret settings: handle, timezone (Asia/Kolkata), daily mix, schedule, voice and similarity thresholds, sources, Apify actors, Slack channels, LLM, spend caps | built, several values TBD |
 
 ## Kiro steering (`.kiro/steering/`)

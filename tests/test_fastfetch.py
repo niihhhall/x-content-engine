@@ -32,7 +32,7 @@ def test_research_builds_args_and_parses(fake):
     result = ff.research(["  a b ", "c", ""], pages=6, budget=4, near=["x", " y"], max_chars=900)
     cmd = fake.calls[0][0]
     assert cmd[1].endswith("ff.py")
-    assert cmd[2:] == ["research", "a b", "c", "-p", "6", "-b", "4", "-t", "x,y", "-n", "900"]
+    assert cmd[2:] == ["research", "-p", "6", "-b", "4", "-t", "x,y", "-n", "900", "--", "a b", "c"]
     assert result.done and result.report.startswith("DONE")
     assert [p["url"] for p in result.pages] == ["https://a.example"]  # non-dict entries dropped
     assert fake.calls[0][1]["env"]["PYTHONIOENCODING"] == "utf-8"
@@ -49,7 +49,39 @@ def test_get_needs_http_urls(fake):
     with pytest.raises(ValueError):
         ff.get(["file:///etc/passwd"])
     ff.get(["https://x.example/a"], topic="ai agents", pages=1)
-    assert fake.calls[0][0][2:] == ["get", "https://x.example/a", "-q", "ai agents", "-p", "1"]
+    assert fake.calls[0][0][2:] == ["get", "-q", "ai agents", "-p", "1", "--", "https://x.example/a"]
+
+
+def test_research_default_budget_is_left_to_ff(fake):
+    ff.research(["q"], deep=True)
+    assert "-b" not in fake.calls[0][0]
+
+
+def test_get_reads_results_key(monkeypatch):
+    out = {"verdict": "DONE", "report": "DONE | opened 1",
+           "results": [{"url": "https://x.example/a", "text": "body"}]}
+    monkeypatch.setattr(ff.subprocess, "run", FakeRun(json.dumps(out)))
+    assert [p["text"] for p in ff.get(["https://x.example/a"]).pages] == ["body"]
+
+
+def test_ff_error_object_raises(monkeypatch):
+    monkeypatch.setattr(ff.subprocess, "run", FakeRun('{"error": "no queries"}'))
+    with pytest.raises(ff.FastfetchError, match="no queries"):
+        ff.research(["q"])
+
+
+def test_angle_starting_with_dash_stays_positional(fake):
+    ff.research(["-p", "1000"])
+    cmd = fake.calls[0][0]
+    assert cmd[cmd.index("--") + 1:] == ["-p", "1000"]
+
+
+def test_doctor_raises_when_not_ready(monkeypatch):
+    def run(cmd, **kwargs):
+        return subprocess.CompletedProcess(cmd, 1, stdout="FAIL keys.json is broken", stderr="")
+    monkeypatch.setattr(ff.subprocess, "run", run)
+    with pytest.raises(ff.FastfetchError, match="keys.json"):
+        ff.doctor()
 
 
 def test_short_verdict_is_not_done(monkeypatch):

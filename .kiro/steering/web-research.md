@@ -21,6 +21,11 @@ python vendor/fastfetch/ff.py doctor
 In Python code use `engine.research.fastfetch` (`research`, `get`, `decide`), never a raw
 subprocess.
 
+Keys: the engine wrapper loads `.env` first, so `FF_*` keys in `.env` work there. The raw
+`python vendor/fastfetch/ff.py` commands above do not read `.env`; they read only
+environment variables and `vendor/fastfetch/keys.json` (gitignored). Without keys, ff
+still works on its free lanes.
+
 ## Rules
 
 - Give 3 to 5 different plain-word angles of one question. No search operators.
