@@ -20,6 +20,7 @@ Linear, not written yet. Private = gitignored, only on Nihal's PC.
 | `requirements.txt` | Pinned Python packages (Python 3.12) | built |
 | `.env` | Secrets and the owner's handle: `X_HANDLE`, `DATABASE_URL`, `APIFY_TOKEN` (private) | built, more keys needed |
 | `.env.example` | Template of every key the system will need | built |
+| `.venv/` | The project's own Python and packages (private, gitignored); create with `python -m venv .venv` | built |
 | `.gitignore` | Keeps `.env`, `data/`, voice profile and story bank out of git | built |
 
 ## Docs and config
@@ -40,6 +41,7 @@ Linear, not written yet. Private = gitignored, only on Nihal's PC.
 | `.kiro/steering/no-dashes.md` | Nihal's rule: no em dashes or en dashes anywhere | always |
 | `.kiro/steering/change-policy.md` | Ask first, replace in place, never delete private data without a separate OK | always |
 | `.kiro/steering/git-workflow.md` | Branch and PR for every change, checks before commit | always |
+| `.kiro/steering/python-env.md` | Always use the project's own Python in `.venv` | always |
 | `.kiro/steering/web-research.md` | How to research and fact check with fastfetch, and obey its verdict | auto (on web research) |
 | `.kiro/steering/build-tracking.md` | Read and update `docs/build.md`, `docs/code-map.md` and Linear | always |
 | `.kiro/steering/voice-profile.md` | Nihal's voice fingerprint, draft v1, 8 open questions (private) | manual |

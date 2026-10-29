@@ -12,6 +12,9 @@ saying on social right now", use the `last30days` skill instead.
 
 ## Commands (run from the workspace root)
 
+Use the project's Python in `.venv` (see `python-env.md`): on Windows replace `python`
+with `.venv\Scripts\python`.
+
 ```
 python vendor/fastfetch/ff.py research "angle 1" "angle 2" "angle 3" -p 20 -b 3
 python vendor/fastfetch/ff.py get URL1 URL2 -q "topic" -p 2

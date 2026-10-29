@@ -58,6 +58,8 @@ The right skill picks up the request. You review, edit or reject.
 ```bash
 git clone https://github.com/<you>/x-content-engine.git
 cd x-content-engine
+python -m venv .venv          # private Python for this project, so packages never clash with other projects
+.\.venv\Scripts\Activate.ps1  # Windows (PowerShell); macOS/Linux: source .venv/bin/activate
 python -m pip install -r requirements.txt
 cp .env.example .env          # then fill in X_HANDLE, DATABASE_URL, APIFY_TOKEN
 python db/apply_schema.py     # create the tables (safe to re-run)

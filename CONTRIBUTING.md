@@ -9,6 +9,18 @@ Thanks for helping. A few rules keep the engine safe and the writing clean.
 3. Run the checks below before you push. CI runs the same ones.
 4. Update `docs/build.md`, `docs/code-map.md` and `CHANGELOG.md` when you add, move or finish something.
 
+## Setup
+
+Use the project's own Python so its packages never clash with other projects:
+
+```bash
+python -m venv .venv
+.\.venv\Scripts\Activate.ps1  # Windows (PowerShell); macOS/Linux: source .venv/bin/activate
+python -m pip install -r requirements.txt
+```
+
+Activate `.venv` in every new terminal before running any command below.
+
 ## Checks
 
 ```bash
