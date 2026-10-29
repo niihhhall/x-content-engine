@@ -3,15 +3,14 @@
 The thresholds the `--mode audit` pass applies. Mirror of the root
 `references/algorithm-heuristics.md` checklist, with the humanizer's blocker
 distinctions. V3 (2026-09): AI tells are scored by density per tweet; em
-dashes are capped at one per tweet, not banned; forced rhythm is a tell. The
+dashes and en dashes are banned (zero, Nihal's rule); forced rhythm is a tell. The
 scoring unit is the tweet; in a Premium long post (over 280 chars) the unit is
 the paragraph, for every check below.
 
 ## Blockers (auto-fail)
 
-- [ ] No tweet with more than one em dash (`—`); no en dash (`–`) between
-      clauses; no double dash (`--`). A single em dash in a tweet that needs it
-      is not a blocker.
+- [ ] No em dash (U+2014) and no en dash (U+2013) anywhere; no double dash
+      (`--`) between clauses. One dash is a blocker.
 - [ ] Single tweet within 280 chars on a standard account (emoji = 2 chars each);
       within 25,000 on Premium.
 - [ ] No external link in tweet 1 (single tweet or thread opener).
@@ -59,7 +58,7 @@ the paragraph, for every check below.
 | Emoji char cost | 2 each | 2 each |
 | Hashtags | 0-1 | 0-1 |
 | Emoji per tweet | 0-1 | 0-1 |
-| Em dashes per tweet | 0-1 | 0-1 (about 1 per 100 words in a long post) |
+| Em dashes and en dashes per tweet | 0 | 0 |
 | Vocabulary / grammar markers per unit (tweet; paragraph in a Premium long post) | 0-2 | 0-2 |
 | Standalone fragments | 1 per tweet, 2 per thread | same |
 | Teaching/list thread length | 5-9 tweets | 5-9 tweets |

@@ -36,8 +36,8 @@ template you can fill with your own voice and your own idea.
 - **Primary goal** the original chased (replies / reposts / likes / bookmarks)
 - **Why it worked** psychologically and algorithmically
 - **Blank template** with `{slot}` markers matched to the original shape
-- **Cautions:** anything in the original that would fail a 2026 audit (more
-  than one em dash in a tweet, an AI-vocab cluster, 3+ hashtags, link in tweet 1)
+- **Cautions:** anything in the original that would fail a 2026 audit (any
+  em dash or en dash, an AI-vocab cluster, 3+ hashtags, link in tweet 1)
 - For a competitor batch: a short tally of which formulas and goals over-perform
 
 ## Steps

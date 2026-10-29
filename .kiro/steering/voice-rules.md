@@ -11,12 +11,13 @@ ranges, threading rules) and point back here. Where these rules and a filled
 
 ## Hard rules
 
-1. **Em dashes (`—`) capped at one per tweet** (about 1 per 100 words in a
-   long post or article), and none in a tweet that reads fine without one. The
-   character is no longer a tell (2026 models use fewer than humans); the
-   density is, and on X em dashes are rare in top tweets (11% of a measured
-   corpus). Replace the excess with a comma or colon, never a period. No en
-   dashes (`–`) between clauses, no double dashes (`--`).
+1. **No em dashes (U+2014) and no en dashes (U+2013), ever.** Zero per tweet,
+   thread, article, Slack card or any other text this project writes. This is
+   Nihal's rule and it overrides the older "one per tweet" cap. Replace a dash
+   with a comma, colon, semicolon, `..` (only if the voice profile shows it) or
+   a rewrite, never a period (a split dash stacks fragments). No double dashes
+   (`--`) between clauses. Ranges use "to" or a plain hyphen ("5 to 10",
+   "5-10"). See `no-dashes.md`.
 2. **Optional: `..` as a soft pause.** Use it only if the voice profile shows
    the user types it. Otherwise use a comma or colon.
 3. **Capitalize personal names, company names, product names** (Stripe, Claude,

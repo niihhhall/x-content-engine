@@ -24,7 +24,8 @@ Repo: https://github.com/niihhhall/x-content-engine (private). Default branch `m
    Post the review as a PR comment.
 5. **CI must be green** before telling Nihal the PR is ready. Check it with `gh pr checks <n>`. If CI fails, fix it on the same branch.
 6. **Before every commit:**
-   - Run the local checks: `scripts/check_frontmatter.py`, `scripts/check_markdown_references.py`, `scripts/check_no_secrets.py`, and `pytest` (with `PYTHONPATH=src`).
+   - Run the local checks: `scripts/check_frontmatter.py`, `scripts/check_markdown_references.py`, `scripts/check_no_secrets.py`, `scripts/check_no_dashes.py`, and `pytest` (with `PYTHONPATH=src`). CI runs all five.
+   - Update `docs/build.md`, `docs/code-map.md` and the Linear issue (see `build-tracking.md`).
    - Confirm `.env`, `data/`, `voice-profile.md` and `story-bank.md` are not staged.
    - Stage files by name or with `git add -A` only after reviewing `git status`.
 7. **Never** force-push, `reset --hard`, delete branches or skip hooks without Nihal's explicit permission. Merging is Nihal's call.

@@ -22,3 +22,9 @@ jobs:
         run: python scripts/check_frontmatter.py
       - name: Check relative Markdown references
         run: python scripts/check_markdown_references.py
+      - name: Check no em dashes or en dashes
+        run: python scripts/check_no_dashes.py
+      - name: Run unit tests
+        env:
+          PYTHONPATH: src
+        run: python -m pytest -q tests -p no:asyncio

@@ -3,7 +3,7 @@
 Tiered catalogs the humanizer applies. Load this file when actually executing a
 scrub. Two tiers: forensic (always on) and strict (default on), plus the
 X-format scrubs. V3: vocabulary is scored by **density per tweet**, not deleted
-per word. Em dashes are **capped** (one per tweet), not banned. Forced rhythm is
+per word. Em dashes and en dashes are **banned** (zero per tweet, Nihal's rule). Forced rhythm is
 a tell, not a fix. See SKILL.md "What changed in V3" for the evidence.
 
 ## Contents
@@ -70,22 +70,23 @@ Real model leakage no human types. Delete or flag on sight.
 | `oaicite`, `contentReference`, `turn0search0`, `attached_file`, `grok_card` | delete the marker |
 | "As of my last update", "As of my knowledge cutoff", "I cannot browse" | delete the disclaimer line |
 | `[Your Name]`, `[Company]`, `[insert X here]`, `YYYY-MM-DD` template blanks | flag, ask the user to fill |
-| Em dashes above the cap (see below) | replace the excess with a comma, colon, `..`, or a rewrite; never a period |
+| Any em dash (U+2014) or en dash (U+2013) (see below) | replace every one with a comma, colon, `..`, or a rewrite; never a period |
 
-### Em dash cap (one per tweet)
+### Dash ban (zero per tweet)
 
-The character is not a tell: GPT-5.4 emits 1.43 em dashes per 1,000 words,
-below the human 3.23. On X, though, em dashes are rare in top tweets (11% of
-our corpus) and those tweets earn 0.52x the median engagement (plausibly a
-formal-register confound), so the cap is tight here.
+The character is not a tell on its own: GPT-5.4 emits 1.43 em dashes per 1,000
+words, below the human 3.23. On X, though, em dashes are rare in top tweets
+(11% of our corpus) and those tweets earn 0.52x the median engagement. This
+project bans both dashes outright by Nihal's rule (`../../../steering/no-dashes.md`).
 
 ```python
-def em_dash_excess(tweet: str) -> int:
-    """Em dashes above the cap. X cap: 1 per tweet, and 0 if the tweet reads fine without it.
-    Returns how many to replace. 0 = leave the one alone."""
-    return max(0, tweet.count("—") - 1)
+EM_DASH, EN_DASH = "\u2014", "\u2013"
 
-# Replacement order for the EXCESS ones (keep the one doing the most work):
+def dash_hits(tweet: str) -> int:
+    """Every em dash and en dash in the tweet. The allowed count is 0, so each hit is replaced."""
+    return tweet.count(EM_DASH) + tweet.count(EN_DASH)
+
+# Replacement order for each hit:
 #   1. comma   if the dash joins a clause to the main sentence
 #   2. colon   if the dash introduces a reveal, a list, or a consequence
 #   3. ".."    soft pause, ONLY if the voice profile shows the user types it
@@ -106,8 +107,8 @@ scrubbed on a single hit.
 
 - Curly quotes -> straight quotes.
 - `--` -> a comma or `..` (not a period: a period here stacks fragments).
-- En dash (`–`) between clauses -> a comma. Number ranges (7-9) stay.
-- Em dashes are handled by `em_dash_excess()` above, not stripped.
+- En dashes and em dashes are handled by `dash_hits()` above: every one is
+  replaced. A range written with an en dash becomes "to" or a plain hyphen (7-9).
 
 ### Vocabulary: durable 2026 markers (density-scored)
 
@@ -414,8 +415,6 @@ SINCERITY_MARKERS = [
 - `..` as a soft pause, if the voice profile shows it
 - One or two sentence fragments used intentionally across a thread ("Every
   time.") - the cap is 2 per thread, not 0
-- One em dash in a tweet that needs it. Do not push a Premium long post to
-  zero; zero across 300+ words is below the human baseline
 - One natural rule-of-three with concrete, non-interchangeable items (26% of
   top human tweets have one)
 - Uniform rhythm in a single tweet. That is how top tweets read
