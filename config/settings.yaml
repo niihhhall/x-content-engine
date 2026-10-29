@@ -34,6 +34,10 @@ voice:
   pass_threshold: 0.75
   max_rewrites: 2
 
+factcheck:                  # gate before Slack (src/engine/pipeline/factcheck.py)
+  max_rounds: 3             # search rounds per draft
+  pass_labels: [verified, likely]   # ff labels a public claim must reach
+
 similarity_guard:
   max_cosine: 0.85          # draft vs source text
   max_ngram_overlap: 0.30

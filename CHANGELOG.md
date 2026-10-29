@@ -4,6 +4,18 @@ All notable changes to this project. The format follows
 [Keep a Changelog](https://keepachangelog.com/en/1.1.0/) and the project uses
 [Semantic Versioning](https://semver.org/). The current version is in `VERSION`.
 
+## [0.4.0] - 2026-10-29
+
+### Added
+- `pipeline/factcheck.py`: fact check gate before Slack. Public facts go through ff decide and research; a draft is held unless every public fact is confirmed and matches, and every personal fact names its story-bank entry. The page judge is pluggable; with no judge the draft is held and no quota is spent.
+- `pipeline/enrich.py`: cited web sources for briefs.
+- `sources/news.py`: reads news and Digg articles with `ff get` into `source_items`.
+- `sources/runlog.py`: one logged run wrapper for every backend.
+- `factcheck` settings in `config/settings.yaml`.
+
+### Changed
+- `sources/x_apify.py` uses `runlog`.
+
 ## [0.3.0] - 2026-10-29
 
 ### Added
