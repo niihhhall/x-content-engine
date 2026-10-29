@@ -11,7 +11,7 @@ Linear, not written yet. Private = gitignored, only on Nihal's PC.
 | Path | What it is | Status |
 |---|---|---|
 | `README.md` | Public overview: what it does, quick start, skills, how it works, roadmap, credits | built |
-| `VERSION` | Current version (0.3.0) | built |
+| `VERSION` | Current version (0.4.0) | built |
 | `CHANGELOG.md` | Changes per version | built |
 | `VENDORED.md` | Upstream code copied or adapted, with versions; its path block tells the checks what to skip | built |
 | `CONTRIBUTING.md`, `SECURITY.md` | How to contribute; how to report a problem and what is protected | built |
@@ -85,17 +85,21 @@ Linear, not written yet. Private = gitignored, only on Nihal's PC.
 | `db.py` | Opens a Neon connection with pgvector registered | built |
 | `apify_client.py` | Apify client: async runs with a spend cap and real cost, full history, search fallback, following list, user tweets, niche search, replies; token in a header only | built |
 | `url_parser.py` | Parses x.com and twitter.com tweet and profile URLs; rejects look-alike hosts | built |
-| `sources/x_apify.py` | Runs an Apify scrape inside a `scrape_runs` row, saves raw JSON to `data/raw/`, logs cost to `spend_log` | built |
+| `sources/runlog.py` | Runs any fetch inside a logged `scrape_runs` row (any backend), saves raw JSON to `data/raw/`, logs real cost to `spend_log`, closes failed runs | built |
+| `sources/x_apify.py` | Apify scrapes through `runlog`; reloads raw files | built |
 | `sources/x_load.py` | Classifies tweet kinds, upserts accounts and tweets, exports `data/exports/following.csv` | built |
 | `research/fastfetch.py` | Calls the vendored `ff` tool: `research`, `get`, `decide`, `doctor`; returns `FFResult` (verdict, report, next, pages) | built |
 | `sources/youtube.py` | YouTube search and transcripts | planned (MARKEYE-116) |
 | `sources/reddit.py` | Reddit pain points | planned (MARKEYE-129) |
-| `sources/digg.py`, `sources/news.py` | Digg and news articles | planned (MARKEYE-128) |
+| `sources/news.py` | Reads one news or Digg article with `ff get` into `source_items`; skips known URLs, never stores off-topic or stub pages | built |
+| `sources/digg.py` | Digg front page and categories (finds the links `news.py` reads) | planned (MARKEYE-128) |
 | `voice/corpus.py` | Picks and weights Nihal's tweets, embeds them into `voice_corpus` | built |
 | `voice/embeddings.py` | Local fastembed model (BAAI/bge-small-en-v1.5) | built |
 | `voice/profile.py` | Voice statistics to `data/voice/stats.json` | built |
 | `voice/learn.py` | Learns rules from Slack edits | planned (MARKEYE-136) |
 | `llm.py` | Model calls for unattended jobs | planned (MARKEYE-114) |
+| `pipeline/enrich.py` | Brief enrichment: 3 to 5 search angles through ff, cited pages for `briefs.attribution` | built |
+| `pipeline/factcheck.py` | Fact check gate before Slack: ff decide and research per claim, a judge reads stances, holds any draft with an unconfirmed public fact or a personal fact without a story-bank entry | built (judge pending, MARKEYE-114) |
 | `pipeline/score.py` | Ranks source items | planned (MARKEYE-131) |
 | `pipeline/brief.py` | Source items to briefs | planned (MARKEYE-117) |
 | `pipeline/write.py` | Briefs to drafts in Nihal's voice | planned (MARKEYE-118) |
@@ -143,6 +147,8 @@ Linear, not written yet. Private = gitignored, only on Nihal's PC.
 | `test_corpus.py` | Corpus selection and weights |
 | `test_no_dashes.py` | The dash check |
 | `test_config.py` | Handle from `X_HANDLE` |
+| `fakes.py` | Fake database connection that records SQL |
+| `test_pipeline_ff.py` | Fact check gate (real ff decide maths, fake search and judge), enrichment, article reader, run logging |
 | `test_fastfetch.py` | fastfetch wrapper: arguments, parsing, errors (no web calls) |
 | `test_vendored.py` | Vendored path list and the handle guard |
 

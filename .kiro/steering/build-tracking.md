@@ -22,6 +22,7 @@ where we are and what is tested, from three places:
 2. `docs/code-map.md`: add, move or remove the files you touched; change "planned" to "built".
 3. Linear: same states as `docs/build.md` (In Review while the PR is open, Done after merge), plus a short comment with the PR link.
 4. If a new need appears, add it to "What we should add" and create a Linear issue.
+5. Commit and push the finished change set together with these status files (`git-workflow.md` rule 7).
 
 ## Rules
 - One current file per topic. Edit these files in place; never add copies.

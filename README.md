@@ -9,7 +9,7 @@
 </p>
 
 <p align="center">
-  <img src="https://img.shields.io/badge/version-0.3.0-111827" alt="Version 0.3.0">
+  <img src="https://img.shields.io/badge/version-0.4.0-111827" alt="Version 0.4.0">
   <img src="https://img.shields.io/badge/Python-3.12-3776AB?logo=python&logoColor=white" alt="Python 3.12">
   <img src="https://img.shields.io/badge/Kiro-Skills-8A63D2" alt="Kiro skills">
   <img src="https://img.shields.io/badge/Postgres-pgvector-336791?logo=postgresql&logoColor=white" alt="Postgres with pgvector">
