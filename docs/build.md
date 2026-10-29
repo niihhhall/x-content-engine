@@ -5,7 +5,7 @@ what comes next. Read it at the start of every session. Update it after every
 finished piece of work (rules in `.kiro/steering/build-tracking.md`).
 
 - Last updated: 2026-10-29
-- Current milestone: **M1 Voice** (code done, waiting on Nihal's approval). Version 0.3.0 is on `main`.
+- Current milestone: **M1 Voice** (code done, waiting on Nihal's approval). Version 0.3.0 is on `main`; 0.4.0 is in PR 6.
 - Next milestone to build: **M2 First source (YouTube to drafts)**
 - Linear project: [X Content Engine](https://linear.app/markeye/project/x-content-engine-c8d25f5205f4) (team Markeye, issues MARKEYE-103 to MARKEYE-141)
 - Repo: https://github.com/niihhhall/x-content-engine (private). Default branch `main`, work branch `x-content-updater`.

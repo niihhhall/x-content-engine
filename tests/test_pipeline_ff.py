@@ -205,3 +205,40 @@ def test_run_logged_logs_apify_spend_with_run_ref():
                                                                           "apify_run_id": "r9"}))
     spend = next(p for s, p in conn.sql if s.startswith("INSERT INTO spend_log"))
     assert spend == ("apify", 0.05, "scrape_runs:1 apify_run:r9")
+
+
+# ---------- review fixes ----------
+
+def test_enrich_never_raises_on_bad_angles():
+    calls = []
+
+    def research(angles, **kw):
+        calls.append(list(angles))
+        return ff.FFResult("DONE", "DONE", "", [])
+    assert not enrich_mod.enrich(["", "  "], research=research).done
+    enrich_mod.enrich([f"a{i}" for i in range(8)], research=research)
+    assert calls == [["a0", "a1", "a2", "a3", "a4"]]          # capped at 5
+
+
+def test_max_rounds_zero_means_no_search():
+    research = fake_research()
+    result = fc.check([claim()], judge=lambda c, p: [c.answer] * len(p), research=research,
+                      max_rounds=0, today=TODAY)
+    assert not result.passed and result.rounds == 0 and research.calls == []
+
+
+def test_personal_kind_is_case_insensitive():
+    result = fc.check([claim(id="p1", kind="Own", text="I built it")], today=TODAY)
+    assert not result.passed and "story-bank" in result.claims[0].why
+
+
+def test_public_claim_without_stated_value_is_held():
+    result = fc.check([claim(answer="")], judge=lambda c, p: ["25,000 characters"] * len(p),
+                      research=fake_research(), today=TODAY)
+    assert not result.passed and "no value" in result.claims[0].why
+
+
+def test_read_article_ignores_pages_for_other_urls():
+    other = {"url": "https://other.example/b", "text": ARTICLE, "on_topic": True}
+    res = news.read_article(FakeConn(), "https://n.example/a", "AI", get=fake_get([other]))
+    assert res.status == "short" and res.item_id is None

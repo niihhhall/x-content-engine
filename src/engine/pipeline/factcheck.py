@@ -128,9 +128,16 @@ def check(claims: list[Claim], *, judge: Judge = no_judge, conn: psycopg.Connect
     if len(set(ids)) != len(ids) or any(not i or len(i) > 60 for i in ids):
         raise ValueError("claim ids must be unique, non-empty and at most 60 characters")
     cfg = _settings()
-    max_rounds = int(max_rounds or cfg.get("max_rounds") or 3)
-    pass_labels = tuple(pass_labels or cfg.get("pass_labels") or DEFAULT_PASS_LABELS)
+    # None means "not given"; an explicit 0 rounds or () labels is respected
+    if max_rounds is None:
+        max_rounds = cfg.get("max_rounds", 3)
+    max_rounds = max(0, int(max_rounds))
+    if pass_labels is None:
+        pass_labels = cfg.get("pass_labels", DEFAULT_PASS_LABELS)
+    pass_labels = tuple(str(x).lower() for x in pass_labels)
 
+    for c in claims:                      # "Own" and "own" are the same kind
+        c.kind = (c.kind or "fact").strip().lower()
     personal = [c for c in claims if c.kind in PERSONAL_KINDS]
     public = [c for c in claims if c.kind not in PERSONAL_KINDS]
     if public and judge is no_judge:
@@ -209,7 +216,10 @@ def _public_result(c: Claim, decision: dict, st: dict, pass_labels) -> ClaimResu
         return ClaimResult(c.id, c.text, c.answer, label, web_answer, False, why, sources)
     if row.get("stale_risk"):
         return ClaimResult(c.id, c.text, c.answer, label, web_answer, False, "may be out of date", sources)
-    if c.answer and _norm(web_answer) != _norm(c.answer):
+    if not _norm(c.answer):
+        return ClaimResult(c.id, c.text, c.answer, label, web_answer, False,
+                           "draft states no value to compare with the web", sources)
+    if _norm(web_answer) != _norm(c.answer):
         why = f"web says {web_answer!r}, draft says {c.answer!r}"
         return ClaimResult(c.id, c.text, c.answer, label, web_answer, False, why, sources)
     if not sources:

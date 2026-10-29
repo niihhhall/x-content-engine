@@ -57,12 +57,15 @@ def enrich(angles: list[str], *, conn: psycopg.Connection | None = None, pages: 
         return res.pages, {"verdict": res.verdict, "report": res.report}
 
     run_id = None
+    angles = [a.strip() for a in angles if a and a.strip()][:fastfetch.MAX_ANGLES]
+    if not angles:
+        return Evidence("SHORT 0/%d" % pages, "no search angles given", "give 3 to 5 angles", [])
     try:
         if conn is not None:
             _, run_id, _ = run_logged(conn, "research", "fastfetch", " | ".join(angles)[:500], fetch)
         else:
             fetch()
-    except fastfetch.FastfetchError as exc:
+    except (fastfetch.FastfetchError, ValueError) as exc:
         return Evidence("SHORT 0/%d" % pages, f"ff failed: {str(exc)[:200]}", "retry later", [], run_id)
     res: fastfetch.FFResult = holder["res"]
     return Evidence(res.verdict, res.report, res.next, res.pages, run_id)

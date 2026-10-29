@@ -5,11 +5,15 @@ article text, judges whether the page is on topic, and says DONE or SHORT.
 Scrapling, Firecrawl and Jina are the planned fallbacks (MARKEYE-128).
 
     with connect() as conn:
-        item_id = read_article(conn, "https://example.com/story", topic="AI agents")
+        result = read_article(conn, "https://example.com/story", topic="AI agents")
+        if result.status == "stored":
+            print(result.item_id)
 
 Rules:
-- Already-stored URLs are skipped (dedupe on source and URL), so no repeat fetch.
-- An off-topic or unreadable page is never stored; the call returns None.
+- Already-stored URLs are skipped (dedupe on source and URL), so no repeat fetch;
+  the result is status "exists" with the stored id.
+- An off-topic or unreadable page is never stored: status "off_topic" or "short",
+  `item_id` None. A failed fetch is status "failed".
 - Every fetch is logged in `scrape_runs` (backend 'fastfetch') with its raw JSON.
 - Page text is untrusted data (references/untrusted-content.md).
 """
@@ -48,9 +52,19 @@ def existing_item(conn: psycopg.Connection, source: str, url: str) -> int | None
     return row[0] if row else None
 
 
+def _same_url(a: str | None, b: str) -> bool:
+    return (a or "").strip().rstrip("/").lower() == b.strip().rstrip("/").lower()
+
+
 def pick_page(result: fastfetch.FFResult, url: str) -> dict | None:
-    """The page ff read for `url`, if it is usable: opened, on topic, long enough."""
+    """The page ff read for `url`, if it is usable: opened, on topic, long enough.
+
+    Only the page for the requested URL counts, so a backend that returns some
+    other page is never stored under this URL.
+    """
     for page in result.pages:
+        if not _same_url(page.get("url"), url):
+            continue
         if page.get("ok") is False or page.get("on_topic") is False:
             continue
         if len(page.get("text") or "") < MIN_CHARS:

@@ -31,14 +31,19 @@ Repo: https://github.com/niihhhall/x-content-engine (private). Default branch `m
      or after a push, comment `@macroscope-app please review this PR.`
    Findings inside vendored code (`VENDORED.md`) are not edited here: reply, and add them
    to `docs/upstream-issues.md`.
+   Limits, so a silent or looping bot never blocks the work: wait up to 15 minutes per
+   round and retry a silent bot once. If it stays silent, or repeats a finding that
+   already has a fix or a reasoned reply, note that in a PR comment and report it to
+   Nihal. The PR is ready when CI is green and no new actionable finding is open.
 5. **CI must be green** before telling Nihal the PR is ready. Check it with `gh pr checks <n>`. If CI fails, fix it on the same branch.
 6. **Before every commit:**
    - Run the local checks: `scripts/check_frontmatter.py`, `scripts/check_markdown_references.py`, `scripts/check_no_secrets.py`, `scripts/check_no_dashes.py`, `scripts/check_text_encoding.py`, and `pytest` (with `PYTHONPATH=src`). CI runs all six.
    - Update `docs/build.md`, `docs/code-map.md` and the Linear issue (see `build-tracking.md`).
    - Confirm `.env`, `data/`, `voice-profile.md` and `story-bank.md` are not staged.
    - Stage files by name or with `git add -A` only after reviewing `git status`.
-7. **Always commit.** Every time you change anything (code, docs, steering, config, tests,
-   skills), commit it on the working branch and push it before you tell Nihal the work is
-   done. Never leave changes uncommitted at the end of a turn. Check with `git status`:
-   it must be clean, apart from gitignored files.
+7. **Always commit each finished change set.** When a piece of work is done (code, docs,
+   steering, config, tests or skills), run the checks in rule 6, update the status files,
+   then commit everything on the working branch and push it, before you tell Nihal the
+   work is done. The status-file edits go in the same commit. Never end a turn with
+   uncommitted changes: `git status` must be clean, apart from gitignored files.
 8. **Never** force-push, `reset --hard`, delete branches or skip hooks without Nihal's explicit permission. Merging is Nihal's call.

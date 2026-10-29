@@ -67,6 +67,11 @@ def run_logged(conn: psycopg.Connection, source: str, backend: str, target: str,
 
     `fetch` returns (items, info). `info["usage_total_usd"]` is the real cost, if
     any; `info["ref"]` or `info["apify_run_id"]` goes into the spend_log row.
+
+    Transactions: this helper takes over `conn`. It commits before `fetch()` runs
+    (so the 'running' row is visible), commits after it, and on failure rolls the
+    whole connection back before marking the row failed. Pass a connection with
+    no pending writes, and do not write through `conn` inside `fetch`.
     """
     run_id = conn.execute(
         "INSERT INTO scrape_runs (source, backend, target, status) "
