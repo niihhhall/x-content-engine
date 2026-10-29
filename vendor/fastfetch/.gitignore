@@ -1,0 +1,22 @@
+# secrets - never commit
+keys.json
+.env
+*.key
+
+# local state and cache (rebuilt automatically)
+run/
+cache/
+
+# python
+venv/
+.venv/
+__pycache__/
+*.py[cod]
+*.egg-info/
+.pytest_cache/
+
+# editors / OS
+.vscode/
+.idea/
+Thumbs.db
+.DS_Store

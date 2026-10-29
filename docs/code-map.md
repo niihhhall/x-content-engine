@@ -39,6 +39,7 @@ Linear, not written yet. Private = gitignored, only on Nihal's PC.
 | `.kiro/steering/no-dashes.md` | Nihal's rule: no em dashes or en dashes anywhere | always |
 | `.kiro/steering/change-policy.md` | Ask first, replace in place, never delete private data without a separate OK | always |
 | `.kiro/steering/git-workflow.md` | Branch and PR for every change, checks before commit | always |
+| `.kiro/steering/web-research.md` | How to research and fact check with fastfetch, and obey its verdict | auto (on web research) |
 | `.kiro/steering/build-tracking.md` | Read and update `docs/build.md`, `docs/code-map.md` and Linear | always |
 | `.kiro/steering/voice-profile.md` | Nihal's voice fingerprint, draft v1, 8 open questions (private) | manual |
 | `.kiro/steering/story-bank.md` | Real numbers, stories and positions, empty template (private) | manual |
@@ -83,6 +84,7 @@ Linear, not written yet. Private = gitignored, only on Nihal's PC.
 | `url_parser.py` | Parses x.com and twitter.com tweet and profile URLs; rejects look-alike hosts | built |
 | `sources/x_apify.py` | Runs an Apify scrape inside a `scrape_runs` row, saves raw JSON to `data/raw/`, logs cost to `spend_log` | built |
 | `sources/x_load.py` | Classifies tweet kinds, upserts accounts and tweets, exports `data/exports/following.csv` | built |
+| `research/fastfetch.py` | Calls the vendored `ff` tool: `research`, `get`, `decide`, `doctor`; returns `FFResult` (verdict, report, next, pages) | built |
 | `sources/youtube.py` | YouTube search and transcripts | planned (MARKEYE-116) |
 | `sources/reddit.py` | Reddit pain points | planned (MARKEYE-129) |
 | `sources/digg.py`, `sources/news.py` | Digg and news articles | planned (MARKEYE-128) |
@@ -101,6 +103,12 @@ Linear, not written yet. Private = gitignored, only on Nihal's PC.
 | `publish/zernio.py` | Publishes approved drafts to X | planned (MARKEYE-125) |
 | `publish/website.py` | Exports published posts to the website | planned (MARKEYE-134) |
 | `cli.py` | One command line entry point | planned |
+
+## Vendored tools (`vendor/`)
+
+| Path | What it is | Status |
+|---|---|---|
+| `vendor/fastfetch/` | fastfetch web research tool (`ff.py`, `ffcore/`, its own tests and docs). Unedited upstream copy; `run/`, `cache/` and `keys.json` are gitignored | built (vendored) |
 
 ## Jobs (`jobs/`)
 
@@ -132,6 +140,7 @@ Linear, not written yet. Private = gitignored, only on Nihal's PC.
 | `test_corpus.py` | Corpus selection and weights |
 | `test_no_dashes.py` | The dash check |
 | `test_config.py` | Handle from `X_HANDLE` |
+| `test_fastfetch.py` | fastfetch wrapper: arguments, parsing, errors (no web calls) |
 | `test_vendored.py` | Vendored path list and the handle guard |
 
 ## CI (`.github/workflows/`)

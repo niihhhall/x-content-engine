@@ -9,7 +9,7 @@
 </p>
 
 <p align="center">
-  <img src="https://img.shields.io/badge/version-0.2.0-111827" alt="Version 0.2.0">
+  <img src="https://img.shields.io/badge/version-0.3.0-111827" alt="Version 0.3.0">
   <img src="https://img.shields.io/badge/Python-3.12-3776AB?logo=python&logoColor=white" alt="Python 3.12">
   <img src="https://img.shields.io/badge/Kiro-Skills-8A63D2" alt="Kiro skills">
   <img src="https://img.shields.io/badge/Postgres-pgvector-336791?logo=postgresql&logoColor=white" alt="Postgres with pgvector">
@@ -48,7 +48,7 @@ The right skill picks up the request. You review, edit or reject.
 | **Learns your voice** | Scrapes your own X history once, embeds it locally, and builds a voice profile: rhythm, openers, closers, words you use and words you never use. |
 | **Writes for X** | Single tweets, threads and long-form X Articles, built on 11 hook formulas tuned for how X ranks posts. |
 | **Removes the AI tells** | A four-pass humanizer scores marker density, kills reveal bridges and staccato stacks, and bans em dashes outright. |
-| **Never invents facts** | Numbers and stories come from your story bank or your past posts. A draft with a made-up figure fails. |
+| **Never invents facts** | Personal numbers and stories come from your story bank. Public facts are checked on the web with fastfetch and cited. |
 | **You approve everything** | Drafts go to a Slack queue with Approve, Edit, Regenerate and Reject. Publishing refuses any text you did not approve. |
 
 ## Quick start
@@ -74,6 +74,7 @@ Then open the folder in [Kiro](https://kiro.dev) and say "build my voice profile
 | Skill | What it does | Ask it |
 |---|---|---|
 | **last30days** | Researches a topic across Reddit, X, YouTube, Hacker News, Polymarket and the web for the last 30 days. | "last30days AI coding agents" |
+| **fastfetch** (`ff`) | Fast, honest web research: searches 3 to 5 angles, reads the useful pages, says `DONE` or `SHORT`. Used for fact checks and article text. | "Fact check this draft" |
 | **x-post-writer** | Writes a single tweet or a 2 to 3 tweet micro-thread with a proven hook, under 280 characters. | "Write a tweet about this" |
 | **x-thread-builder** | Builds a thread: tweet 1 opens the loop, one beat per tweet, a closer that earns the repost. | "Turn these notes into a thread" |
 | **x-humanizer** | Strips AI tells, audits a draft before posting, learns your voice, and interviews you for your story bank. | "Make this sound less like AI" |
@@ -165,10 +166,11 @@ Pull requests are welcome. Read [CONTRIBUTING.md](CONTRIBUTING.md) first; the ch
 
 ## Credits
 
-Built on two MIT-licensed projects:
+Built on these projects:
 
 - [**x-skills**](https://github.com/sergebulaev/x-skills) by Sergey Bulaev: the writing engine, hook formulas and humanizer, adapted here.
 - [**last30days**](https://github.com/mvanhorn/last30days-skill) by Matt Van Horn: the research skill, vendored unchanged.
+- [**fastfetch**](https://github.com/unik47/fastfetch): web research and fact checks, vendored unchanged.
 
 Details and versions: [VENDORED.md](VENDORED.md).
 
