@@ -20,12 +20,13 @@ Rules:
 from __future__ import annotations
 
 from dataclasses import dataclass
+from urllib.parse import urlsplit, urlunsplit
 
 import psycopg
 from psycopg.types.json import Jsonb
 
 from ..research import fastfetch
-from .runlog import run_logged
+from .runlog import error_text, run_logged
 
 SOURCES = ("news", "digg")
 MAX_CHARS = 20000
@@ -39,11 +40,22 @@ class ArticleResult:
     report: str = ""
 
 
+def normalize_url(url: str) -> str:
+    """One spelling per article, used for dedupe, storage and page matching.
+
+    Scheme and host are lowercased, the #fragment and a trailing slash are dropped.
+    The path and query keep their case: on most sites /A and /a are different pages.
+    """
+    parts = urlsplit((url or "").strip())
+    path = parts.path.rstrip("/") or ""
+    return urlunsplit((parts.scheme.lower(), parts.netloc.lower(), path, parts.query, ""))
+
+
 def _clean_url(url: str) -> str:
     url = (url or "").strip()
     if not url.lower().startswith(("http://", "https://")):
         raise ValueError(f"not an http(s) URL: {url[:80]}")
-    return url
+    return normalize_url(url)
 
 
 def existing_item(conn: psycopg.Connection, source: str, url: str) -> int | None:
@@ -53,7 +65,7 @@ def existing_item(conn: psycopg.Connection, source: str, url: str) -> int | None
 
 
 def _same_url(a: str | None, b: str) -> bool:
-    return (a or "").strip().rstrip("/").lower() == b.strip().rstrip("/").lower()
+    return normalize_url(a or "") == normalize_url(b)
 
 
 def pick_page(result: fastfetch.FFResult, url: str) -> dict | None:
@@ -96,12 +108,12 @@ def read_article(conn: psycopg.Connection, url: str, topic: str, *, source: str 
     try:
         _, run_id, _ = run_logged(conn, source, "fastfetch", url, fetch)
     except fastfetch.FastfetchError as exc:
-        return ArticleResult(None, "failed", str(exc)[:200])
+        return ArticleResult(None, "failed", error_text(exc)[:200])
 
     res: fastfetch.FFResult = holder["res"]
     page = pick_page(res, url)
     if page is None:
-        off = any(p.get("on_topic") is False for p in res.pages)
+        off = any(_same_url(p.get("url"), url) and p.get("on_topic") is False for p in res.pages)
         return ArticleResult(None, "off_topic" if off else "short", res.report)
 
     item_id = conn.execute(

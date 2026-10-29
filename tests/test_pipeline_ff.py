@@ -238,6 +238,30 @@ def test_public_claim_without_stated_value_is_held():
     assert not result.passed and "no value" in result.claims[0].why
 
 
+def test_blank_angles_hold_instead_of_crashing():
+    result = fc.check([claim(angles=[""], text="  ")], judge=lambda c, p: [c.answer] * len(p),
+                      research=fake_research(), today=TODAY)
+    assert not result.passed
+
+
+def test_url_is_normalized_for_dedupe_and_storage():
+    assert news.normalize_url("HTTPS://News.Example/Story/#top") == "https://news.example/Story"
+    conn = FakeConn()
+    page = {"url": "https://n.example/a/", "title": "T", "text": ARTICLE, "on_topic": True}
+    news.read_article(conn, "HTTPS://N.example/a/", "AI", get=fake_get([page]))
+    insert = next(p for s, p in conn.sql if s.startswith("INSERT INTO source_items"))
+    assert insert[1] == "https://n.example/a"
+
+
+def test_failed_fetch_report_masks_secrets(monkeypatch):
+    monkeypatch.setenv("FF_SERPER_KEY", "sekret-value-123")
+
+    def get(urls, **kw):
+        raise ff.FastfetchError("lane failed with key sekret-value-123")
+    res = news.read_article(FakeConn(), "https://n.example/a", "AI", get=get)
+    assert res.status == "failed" and "sekret-value-123" not in res.report and "<FF_SERPER_KEY>" in res.report
+
+
 def test_read_article_ignores_pages_for_other_urls():
     other = {"url": "https://other.example/b", "text": ARTICLE, "on_topic": True}
     res = news.read_article(FakeConn(), "https://n.example/a", "AI", get=fake_get([other]))

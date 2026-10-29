@@ -23,7 +23,7 @@ class FakeConn:
 
     def execute(self, sql, params=()):
         self.sql.append((" ".join(sql.split()), params))
-        s = sql.lower()
+        s = " ".join(sql.split()).lower()
         if "insert into scrape_runs" in s:
             return FakeCursor((self.run_id,))
         if s.strip().startswith("select id from source_items"):
@@ -41,4 +41,4 @@ class FakeConn:
     def statuses(self):
         """The status each scrape_runs UPDATE set, in order."""
         return [s.split("status='")[1].split("'")[0] for s, _ in self.sql
-                if s.startswith("UPDATE scrape_runs")]
+                if s.startswith("UPDATE scrape_runs") and "status='" in s]

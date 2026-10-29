@@ -190,12 +190,15 @@ def _search(claim: Claim, angles: list[str], pages: int, conn, research) -> list
         holder["res"] = res
         return res.pages, {"verdict": res.verdict, "report": res.report}
 
+    angles = [a.strip() for a in angles if a and a.strip()]
+    if not angles:                       # nothing to search: the claim stays unconfirmed
+        return []
     try:
         if conn is not None:
             run_logged(conn, "factcheck", "fastfetch", f"{claim.id}: {claim.text}"[:500], fetch)
         else:
             fetch()
-    except fastfetch.FastfetchError:
+    except (fastfetch.FastfetchError, ValueError):
         return []
     return holder["res"].pages
 
