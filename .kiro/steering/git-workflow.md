@@ -28,4 +28,8 @@ Repo: https://github.com/niihhhall/x-content-engine (private). Default branch `m
    - Update `docs/build.md`, `docs/code-map.md` and the Linear issue (see `build-tracking.md`).
    - Confirm `.env`, `data/`, `voice-profile.md` and `story-bank.md` are not staged.
    - Stage files by name or with `git add -A` only after reviewing `git status`.
-7. **Never** force-push, `reset --hard`, delete branches or skip hooks without Nihal's explicit permission. Merging is Nihal's call.
+7. **Always commit.** Every time you change anything (code, docs, steering, config, tests,
+   skills), commit it on the working branch and push it before you tell Nihal the work is
+   done. Never leave changes uncommitted at the end of a turn. Check with `git status`:
+   it must be clean, apart from gitignored files.
+8. **Never** force-push, `reset --hard`, delete branches or skip hooks without Nihal's explicit permission. Merging is Nihal's call.

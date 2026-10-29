@@ -20,6 +20,7 @@ Once approved:
 - Never leave copies behind: no `_v2`, `_old`, `_backup`, `.bak`, `copy-of-`, dated duplicates, or a stale draft next to the new one.
 - Delete reports, plans and notes that the new version makes outdated. Point to the new file instead of keeping both.
 - Git history is the only backup. If the workspace is a git repo, mention that the old version can be recovered from git.
+- Commit and push every change as soon as it is made (`git-workflow.md` rule 7).
 
 ## 3. Never delete without separate, explicit confirmation
 - Anything under `data/`: the database, raw Apify downloads and scraped content.
