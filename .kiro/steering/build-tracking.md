@@ -18,9 +18,9 @@ where we are and what is tested, from three places:
 - Set its Linear issue to In Progress. If there is no issue, create one in the right milestone.
 
 ## When you finish a piece of work (before saying "done")
-1. `docs/build.md`: move the item from "Left" or "Now" to "Done" with its proof, update the tests table, the decisions table and the date.
+1. `docs/build.md`: while the PR is open, keep the item in "Now" with state "In review" and the PR link. After Nihal merges, move it to "Done" with its proof. Update the tests table, the decisions table and the date either way.
 2. `docs/code-map.md`: add, move or remove the files you touched; change "planned" to "built".
-3. Linear: set the issue state (In Review while the PR is open, Done after merge) and add a short comment with the PR link.
+3. Linear: same states as `docs/build.md` (In Review while the PR is open, Done after merge), plus a short comment with the PR link.
 4. If a new need appears, add it to "What we should add" and create a Linear issue.
 
 ## Rules

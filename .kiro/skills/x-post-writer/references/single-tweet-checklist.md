@@ -11,9 +11,10 @@ Run every single-tweet draft through this before showing the approval card.
 
 ## Voice scrub
 
-- [ ] No em dash (U+2014) and no en dash (U+2013) in the tweet. Replace each
-      with a comma or colon (or `..` if the voice profile uses it), never a
-      period. No double dashes (`--`).
+- [ ] No em dash (U+2014) and no en dash (U+2013) in the tweet. Replace a
+      dash between clauses with a comma or colon (or `..` if the voice profile
+      uses it), never a period. A range ("5 to 10" or "5-10") uses "to" or a
+      plain hyphen. No double dashes (`--`).
 - [ ] No cluster of 2026 AI vocab (3+ markers in one tweet = rewrite the
       tweet; one is fine): significant, crucial, notably, comprehensive,
       insights, robust, leverage, foster, landscape, nuanced, streamline,
