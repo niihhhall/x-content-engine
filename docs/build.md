@@ -5,7 +5,7 @@ what comes next. Read it at the start of every session. Update it after every
 finished piece of work (rules in `.kiro/steering/build-tracking.md`).
 
 - Last updated: 2026-10-29
-- Current milestone: **M1 Voice** (code done, waiting on Nihal's approval). Version 0.3.0 is on `main`; 0.4.0 is in PR 6.
+- Current milestone: **M1 Voice** (code done, waiting on Nihal's approval). Version 0.4.0 is on `main`.
 - Next milestone to build: **M2 First source (YouTube to drafts)**
 - Linear project: [X Content Engine](https://linear.app/markeye/project/x-content-engine-c8d25f5205f4) (team Markeye, issues MARKEYE-103 to MARKEYE-141)
 - Repo: https://github.com/niihhhall/x-content-engine (private). Default branch `main`, work branch `x-content-updater`.
@@ -53,7 +53,7 @@ SCHEDULE (Zernio), WEBSITE EXPORT, LOG AND METRICS.
 | v0.2.0: last30days skill, x-skills updates, README, VERSION, handle out of git | MARKEYE-142 | PR 3 merged 2026-10-29, CI green, CodeRabbit resolved |
 | fastfetch (`ff`) vendored with an engine wrapper and agent rule | MARKEYE-145 | PR 4 merged 2026-10-29: 13 wrapper tests, ff's 201 offline tests, live call DONE 4/4 in 2.9 s |
 | Project Python in `.venv` (no package clashes with other projects) | none | `pip check` clean; 45 tests, ff self-tests, live ff call and Neon counts pass inside `.venv` |
-| Fact check gate, brief enrichment and article reader on fastfetch | MARKEYE-146 | PR 6 (CI, CodeRabbit, Alex 5/5 and Macroscope all pass): 25 tests; live run on the real web and Neon, rolled back: article stored, 4 citations, gate held with no judge and passed with a demo judge (likely, 9 sources) |
+| Fact check gate, brief enrichment and article reader on fastfetch | MARKEYE-146 | PR 6 merged 2026-10-29 (CI, CodeRabbit, Alex 5/5 and Macroscope all pass): 25 tests; live run on the real web and Neon, rolled back: article stored, 4 citations, gate held with no judge and passed with a demo judge (likely, 9 sources) |
 | Voice profile draft | MARKEYE-109 | `.kiro/steering/voice-profile.md` and `voice_profiles` v1 in Neon (not active) |
 
 ## 4. Now (in progress)
